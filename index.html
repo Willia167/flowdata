@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#315ee8"><title>FlowData · 个人数据工作台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#315ee8"><title>FlowData · 个人数据工作台</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -15,13 +15,365 @@ main{padding:30px clamp(16px,3vw,42px)}.top h1{letter-spacing:-.6px;font-size:27
 @media(max-width:850px){.body-metrics{grid-template-columns:1fr 1fr}.body-grid{grid-template-columns:1fr}.body-metric{padding:14px}.body-metric .body-value{font-size:23px}.body-filter{align-items:flex-start}.body-filter .toolbar{width:100%}.body-controls{width:100%;justify-content:flex-start}.body-date-filter{width:100%}.body-date-filter label{flex:1;min-width:0}.body-date-filter input{width:100%;flex:1}.body-filter select{flex:1;min-width:0}.body-trend{min-height:210px}}
 @media(max-width:480px){main{padding:14px 11px 90px}.body-metrics{gap:9px}.body-metric{padding:12px;border-radius:14px}.body-metric .body-value{font-size:21px}.body-filter{padding:14px}.panel{padding:15px}.top h1{font-size:22px}}
 
+
+/* FlowData Apple-inspired responsive UI */
+:root{color-scheme:light;--bg:#f5f5f7;--panel:#fff;--ink:#1d1d1f;--muted:#86868b;--accent:#007aff;--line:#e5e5ea;--soft:#eaf3ff;--shadow:0 8px 30px rgba(0,0,0,.045);--control:#fff;--nav-bg:rgba(255,255,255,.88)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111113;--panel:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--accent:#0a84ff;--line:#38383a;--soft:#202f42;--shadow:0 10px 32px rgba(0,0,0,.22);--control:#2c2c2e;--nav-bg:rgba(28,28,30,.9)}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",sans-serif;letter-spacing:-.01em}
+button{background:var(--accent);border-radius:13px;box-shadow:none;font-weight:600}
+button:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:none}
+button.secondary{background:var(--soft);color:var(--accent)}
+.shell{background:var(--bg)}
+.side{background:var(--panel);border-color:var(--line);box-shadow:none}
+.logo{font-size:22px;letter-spacing:-.8px}
+.logo span{color:var(--accent)}
+.nav button{color:var(--muted);border-radius:12px;padding:12px 13px}
+.nav button.active{background:var(--soft);color:var(--accent);box-shadow:none}
+main{padding:30px clamp(16px,3vw,44px);max-width:1500px}
+.top h1{font-size:clamp(22px,2vw,28px);font-weight:720;letter-spacing:-.8px}
+.sub,.small,.label{color:var(--muted)}
+.card,.panel,.ins-metric,.body-metric{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.metric,.body-metric .body-value,.ins-metric .v{letter-spacing:-1px;font-weight:750}
+.datasetbar{display:grid;grid-template-columns:auto minmax(220px,1fr) auto auto minmax(120px,auto);gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
+.datasetbar b{font-size:13px;color:var(--muted);white-space:nowrap}
+.datasetbar select{width:100%;min-width:0;max-width:none;background:var(--control);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 36px 11px 12px}
+#themeToggle{white-space:nowrap;background:var(--soft);color:var(--accent);padding:10px 12px}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select,.ins-filter select,.body-date-filter input,.config input{background:var(--control);color:var(--ink);border-color:var(--line);border-radius:12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+th{background:color-mix(in srgb,var(--panel) 90%,var(--bg));color:var(--muted)}
+td,th{border-color:var(--line)}
+.status{background:var(--soft);color:var(--muted)}
+.status.ok{background:#e7f7ed;color:#21834a}
+.status.err{background:#fff0f0;color:#b43b42}
+.hint{background:var(--soft);color:var(--ink)}
+.pill{background:var(--soft);color:var(--accent)}
+.progress,.ins-track{background:var(--line)}
+.mobilebar{display:none}
+.mobile-more-menu{display:none}
+@media(max-width:850px){
+  .shell{display:block;min-height:100vh}
+  .side{display:none}
+  main{padding:14px 13px calc(112px + env(safe-area-inset-bottom));}
+  .datasetbar{grid-template-columns:1fr auto;gap:9px;padding:12px;margin-bottom:16px}
+  .datasetbar b{grid-column:1/-1}
+  .datasetbar select{grid-column:1/-1;grid-row:2;font-size:15px;min-height:46px}
+  #newDatasetBtn,#renameDatasetBtn,#themeToggle{min-height:42px;padding:9px 11px;font-size:13px}
+  #newDatasetBtn{grid-column:1}
+  #renameDatasetBtn{grid-column:2}
+  #themeToggle{grid-column:1/-1;justify-self:start}
+  #datasetMeta{grid-column:1/-1}
+  .mobilebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--nav-bg);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px rgba(0,0,0,.045)}
+  .mobilebar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:5px 2px;margin:0;border-radius:12px;background:transparent;color:var(--muted);font-size:11px;font-weight:550;box-shadow:none;transform:none;white-space:nowrap}
+  .mobilebar button .nav-icon{font-size:19px;line-height:1.1}
+  .mobilebar button.active{color:var(--accent);background:var(--soft);font-weight:700}
+  .mobile-more-menu{display:flex;position:fixed;z-index:101;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));flex-direction:column;gap:4px;min-width:160px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 38px rgba(0,0,0,.16)}
+  .mobile-more-menu.hidden{display:none!important}
+  .mobile-more-menu button{background:transparent;color:var(--ink);box-shadow:none;text-align:left;padding:12px;border-radius:10px}
+  .mobile-more-menu button:active{background:var(--soft)}
+  .cards{grid-template-columns:1fr 1fr}
+  .layout,.body-grid,.ins-grid{grid-template-columns:1fr}
+  .formgrid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .fieldrow{grid-template-columns:1fr 1fr}
+  .fieldrow .opts{grid-column:1/-1}
+  .body-metrics,.ins-metrics{grid-template-columns:1fr 1fr}
+  .body-filter{align-items:flex-start;padding:12px}
+  .body-filter .toolbar,.body-controls,.body-date-filter{width:100%}
+  .body-date-filter label{flex:1;min-width:0}
+  .body-date-filter input{width:100%;flex:1}
+  .body-filter select{flex:1;min-width:0}
+  .body-metric{padding:13px}
+  .body-metric .body-value{font-size:22px}
+  .panel{padding:15px}
+  .config{margin:4vh 12px;padding:19px}
+  .tablewrap{-webkit-overflow-scrolling:touch}
+}
+@media(max-width:480px){
+  main{padding:12px 10px calc(112px + env(safe-area-inset-bottom))}
+  .top{align-items:flex-start}
+  .top h1{font-size:22px}
+  .cards{gap:9px}
+  .cards .card{padding:13px}
+  .metric{font-size:23px}
+  .body-metrics{gap:9px}
+  .body-metric{padding:11px;border-radius:16px}
+  .body-metric .body-value{font-size:20px}
+  .body-filter{padding:11px}
+  .panel{border-radius:17px;padding:13px}
+  .datasetbar{border-radius:16px}
+  .ins-metric{padding:12px}
+  .ins-metric .v{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Mobile viewport and persistent bottom navigation refinement */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+@media(max-width:850px){
+  body{padding-bottom:0!important}
+  .shell,main{min-width:0;width:100%;max-width:100%}
+  main{box-sizing:border-box;overflow-x:clip}
+  #home{width:100%;min-width:0}
+  #home .cards,#home .layout{width:100%;min-width:0}
+  #home .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #home .layout{grid-template-columns:minmax(0,1fr)}
+  #home .card,#home .panel{min-width:0}
+  .mobilebar{
+    display:grid!important;
+    position:fixed!important;
+    inset-inline:0!important;
+    bottom:0!important;
+    top:auto!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    z-index:2147483000!important;
+    transform:translate3d(0,0,0)!important;
+    margin:0!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    background:var(--nav-bg)!important;
+    border-top:1px solid var(--line)!important;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;
+    box-shadow:0 -5px 22px rgba(0,0,0,.06)!important;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .mobilebar button{min-height:48px!important;touch-action:manipulation}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+
+
+/* Compact shared dataset toolbar and top-right appearance control */
+.datasetbar{
+  display:grid;grid-template-columns:auto minmax(180px,1fr) minmax(100px,auto) 40px;
+  gap:9px;align-items:center;background:transparent;border:0;border-radius:0;
+  box-shadow:none;padding:0 0 13px;margin:0 0 15px;border-bottom:1px solid var(--line);
+}
+.datasetbar b{font-size:12px;font-weight:650;color:var(--muted)}
+.datasetbar select{min-width:0;max-width:360px;padding:9px 34px 9px 11px;border-radius:10px;background:var(--control);color:var(--ink)}
+#datasetMeta{font-size:11px;white-space:nowrap;color:var(--muted)}
+#themeToggle{justify-self:end;grid-column:4;grid-row:1;width:40px;height:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:0}
+#themeToggle::before{content:"☾";font-size:18px;line-height:1}
+:root[data-theme="dark"] #themeToggle::before{content:"☀"}
+@media(max-width:850px){
+ .datasetbar{grid-template-columns:minmax(0,1fr) 40px;gap:8px;padding:0 0 11px;margin:0 0 14px}
+ .datasetbar b{display:none}
+ .datasetbar select{grid-column:1;grid-row:1;width:100%;max-width:none;min-height:42px;font-size:14px;padding:8px 32px 8px 11px}
+ #themeToggle{grid-column:2;grid-row:1;justify-self:end;width:40px;height:40px;min-height:40px}
+ #datasetMeta{display:none}
+}
+.dataset-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.dataset-item:last-child{border-bottom:0}
+.dataset-item-main{min-width:0;flex:1}
+.dataset-item-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.dataset-item-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.dataset-item-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dataset-open{padding:8px 13px;font-size:13px;border-radius:10px}
+.dataset-menu{position:relative}
+.dataset-menu summary{list-style:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--control);color:var(--ink);font-size:21px;line-height:1;cursor:pointer;user-select:none}
+.dataset-menu summary::-webkit-details-marker{display:none}
+.dataset-menu[open] summary{background:var(--soft);color:var(--accent)}
+.dataset-menu-pop{position:absolute;right:0;top:calc(100% + 7px);z-index:20;min-width:156px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.dataset-menu-pop button{display:block;width:100%;text-align:left;padding:10px 11px;border-radius:9px;background:transparent;color:var(--ink);box-shadow:none;font-size:13px;font-weight:550;transform:none}
+.dataset-menu-pop button:hover{background:var(--soft);color:var(--accent)}
+.dataset-menu-pop button.danger{color:#c33;background:transparent}
+@media(max-width:520px){
+ .dataset-item{align-items:center;gap:8px;padding:13px 0}
+ .dataset-item-actions{gap:6px}
+ .dataset-open{padding:8px 10px}
+ .dataset-menu summary{width:36px;height:36px}
+}
+
+.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);color:var(--ink)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}
+/* FlowData visual refinement — quiet surfaces, clearer hierarchy */
+:root{
+ --bg:#f6f7f9;
+ --panel:#ffffff;
+ --line:#e9ebef;
+ --muted:#858b96;
+ --ink:#20242b;
+ --accent:#087cff;
+ --soft:#edf5ff;
+ --control:#fff;
+ --shadow:0 1px 2px rgba(20,30,50,.025);
+ --nav-bg:rgba(255,255,255,.88)
+}
+:root[data-theme="dark"]{
+ --bg:#111214;
+ --panel:#1b1c1f;
+ --line:#303238;
+ --muted:#969ba5;
+ --ink:#f2f3f5;
+ --accent:#2994ff;
+ --soft:#172b40;
+ --control:#24262a;
+ --shadow:0 1px 2px rgba(0,0,0,.12);
+ --nav-bg:rgba(27,28,31,.9)
+}
+body{background:var(--bg);letter-spacing:-.018em}
+main{max-width:1440px;padding:34px clamp(22px,4vw,58px)}
+.top{margin-bottom:26px;gap:18px}
+.top h1{font-size:clamp(24px,2.1vw,30px);font-weight:680;letter-spacing:-1.05px}
+.sub{font-size:13px;line-height:1.65}
+.side{border-right:1px solid var(--line)}
+.logo{font-size:23px;letter-spacing:-1px;margin-bottom:30px}
+.nav button{margin:4px 0;padding:11px 14px;font-size:14px;font-weight:550;transition:background .18s,color .18s}
+.nav button.active{background:var(--soft);color:var(--accent);font-weight:650;box-shadow:none}
+.nav button:hover{background:color-mix(in srgb,var(--soft) 72%,transparent);color:var(--accent)}
+.userline{margin-top:auto}
+.datasetbar{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0 0 15px;margin-bottom:28px}
+.datasetbar select{border:1px solid transparent;background:color-mix(in srgb,var(--panel) 78%,var(--bg));border-radius:10px}
+#themeToggle{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+#themeToggle:hover{background:var(--soft);color:var(--accent)}
+/* Dashboard metrics become typography, not separate tiles */
+.cards{gap:0;margin:0 0 34px;align-items:stretch}
+.cards .card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 24px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.cards .card:first-child{padding-left:0}
+.cards .card:not(:last-child){border-right:1px solid var(--line)}
+.cards .label,.label{font-size:12px;letter-spacing:.015em}
+.metric{font-size:36px;line-height:1.12;font-weight:680;letter-spacing:-1.7px;margin-top:9px}
+.layout{gap:44px;align-items:start}
+.panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;min-width:0}
+.panel h2{font-size:15px;font-weight:650;letter-spacing:-.25px;margin:0 0 18px}
+#home .layout>.panel{padding-top:22px;border-top:1px solid var(--line)}
+#home .bars{border-bottom-color:var(--line);padding-top:16px}
+#home .bar{border-radius:5px 5px 1px 1px}
+#home .barcol{gap:8px}
+#home .small{margin-top:12px}
+/* One quiet surface for forms and data tools */
+#entry>.panel,#records>.panel,#settings>.panel,#datasets>.panel,#import>.panel{background:transparent;border:0;box-shadow:none;padding:0}
+#recordForm{max-width:920px}
+.formgrid{column-gap:22px;row-gap:19px}
+.field{gap:8px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select,.ins-filter select,.body-date-filter input{
+ border:1px solid var(--line);border-radius:10px;min-height:43px;padding:10px 12px;background:var(--control)
+}
+.field textarea{min-height:100px}
+.actions{gap:10px;margin-top:24px}
+button{border-radius:10px;box-shadow:none;font-weight:600;padding:10px 16px}
+button:hover{box-shadow:none;transform:translateY(-1px)}
+button.secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.secondary:hover{background:var(--soft);border-color:transparent;color:var(--accent)}
+button.danger{background:transparent;border:1px solid color-mix(in srgb,#d94b4b 24%,var(--line));color:#d94b4b}
+.toolbar{gap:8px;margin-bottom:16px}
+.toolbar input{flex:1;min-width:180px}
+.tablewrap{border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;min-width:600px}
+th{background:transparent;text-transform:none;font-size:11px;font-weight:650;letter-spacing:.035em;padding:13px 12px;border-bottom:1px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:13px}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--soft) 48%,transparent)}
+.empty{padding:38px 18px}
+.fieldrow{padding:13px 0;border-bottom:1px solid var(--line)}
+/* Health and insurance metrics: open layout with restrained separators */
+.body-metrics,.ins-metrics{gap:0;margin:0 0 30px}
+.body-metric,.ins-metric{background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 20px;min-width:0}
+.body-metric:first-child,.ins-metric:first-child{padding-left:0}
+.body-metric:not(:last-child),.ins-metric:not(:last-child){border-right:1px solid var(--line)}
+.body-metric .body-value,.ins-metric .v{font-size:30px;font-weight:680;letter-spacing:-1.25px;margin:9px 0 5px}
+.body-grid,.ins-grid{gap:38px;margin-top:28px}
+.body-grid>.panel,.ins-grid>.panel{padding-top:20px;border-top:1px solid var(--line)}
+.body-table-panel{border-top:1px solid var(--line)!important}
+.body-filter{padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.body-filter .toolbar{margin:0}
+.body-changes .body-change{padding:15px 0}
+.ins-track{border-radius:4px}
+.progress{border-radius:4px}
+.hint{background:color-mix(in srgb,var(--soft) 72%,var(--panel));border-radius:10px;padding:12px 14px}
+.status{border-radius:7px;padding:5px 9px}
+.import-conflict{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:12px}
+.import-compare>div{background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:0;border-radius:9px}
+.import-value{border-top-color:var(--line)}
+.import-value.is-different{border-radius:5px}
+.dataset-item{padding:17px 0}
+.dataset-menu summary{border:0;background:transparent}
+.dataset-menu-pop{box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.config{background:var(--panel);border:0;box-shadow:none;border-radius:18px}
+.mobilebar{box-shadow:0 -1px 0 var(--line)!important}
+@media(max-width:850px){
+ main{padding:18px 18px calc(112px + env(safe-area-inset-bottom))}
+ .datasetbar{padding-bottom:13px;margin-bottom:22px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px;margin-bottom:26px}
+ .cards .card{min-height:82px;padding:5px 14px}
+ .cards .card:first-child{padding-left:0}
+ .cards .card:nth-child(2){border-right:0}
+ .cards .card:nth-child(3){border-top:1px solid var(--line);padding-top:16px}
+ .metric{font-size:31px}
+ .layout{gap:26px}
+ #home .layout>.panel{padding-top:19px}
+ .body-metrics,.ins-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px;margin-bottom:22px}
+ .body-metric,.ins-metric{padding:10px 14px}
+ .body-metric:first-child,.ins-metric:first-child{padding-left:0}
+ .body-metric:nth-child(2),.ins-metric:nth-child(2){border-right:0}
+ .body-metric:nth-child(3),.ins-metric:nth-child(3){border-top:1px solid var(--line);padding-top:17px}
+ .body-metric .body-value,.ins-metric .v{font-size:25px}
+ .body-grid,.ins-grid{gap:25px;margin-top:22px}
+ .body-grid>.panel,.ins-grid>.panel{padding-top:18px}
+ #entry>.panel,#records>.panel,#settings>.panel,#datasets>.panel,#import>.panel{padding:0}
+}
+@media(max-width:480px){
+ main{padding:15px 15px calc(108px + env(safe-area-inset-bottom))}
+ .top{margin-bottom:20px}
+ .top h1{font-size:23px}
+ .cards .card{padding-right:10px}
+ .metric{font-size:29px}
+ .panel h2{margin-bottom:14px}
+ .body-metric,.ins-metric{padding-left:10px;padding-right:10px}
+ .body-metric .body-value,.ins-metric .v{font-size:23px}
+ .toolbar input{min-width:100%;flex-basis:100%}
+ .tablewrap{margin-inline:-3px}
+}
+
+
+/* Field settings row alignment and compact controls */
+#settings .fieldrow{
+ display:grid;
+ grid-template-columns:minmax(140px,180px) minmax(110px,130px) minmax(180px,1fr) 68px 68px;
+ gap:10px;
+ align-items:center;
+}
+#settings .fieldrow input,
+#settings .fieldrow select{
+ width:100%;
+ min-width:0;
+ height:40px;
+ padding:8px 10px;
+}
+#settings .fieldrow button{
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ padding:8px 9px;
+ white-space:nowrap;
+}
+#settings .fieldrow .opts{grid-column:auto}
+@media(max-width:850px){
+ #settings .fieldrow{
+  grid-template-columns:minmax(0,1fr) minmax(110px,.7fr);
+  gap:9px;
+ }
+ #settings .fieldrow .opts{grid-column:1/-1}
+ #settings .fieldrow button{width:100%}
+}
+@media(min-width:851px) and (max-width:1100px){
+ #settings .fieldrow{
+  grid-template-columns:minmax(125px,160px) minmax(105px,120px) minmax(130px,1fr) 62px 62px;
+  gap:8px;
+ }
+}
+
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
 <div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
-<div class="datasetbar"><b>当前数据集</b><select id="datasetSelect"></select><button id="newDatasetBtn">＋ 新建数据集</button><button class="secondary" id="renameDatasetBtn">重命名</button><span class="small" id="datasetMeta"></span></div>
-<section class="view active" id="home"><div class="top"><div><h1 id="homeTitle">个人数据工作台</h1><div class="sub">独立管理不同主题的数据，跨设备云端同步。</div></div><div><span class="status ok" id="syncStatus">云端已连接</span> <button onclick="show('entry')">＋ 新建记录</button></div></div><div class="cards"><div class="card"><div class="label">当前数据集记录</div><div class="metric" id="total">0</div></div><div class="card"><div class="label">最近 7 天</div><div class="metric" id="week">0</div></div><div class="card"><div class="label">字段数量</div><div class="metric" id="fieldsCount">0</div></div></div><div class="layout"><div class="panel"><h2>最近记录趋势</h2><div class="bars" id="homeBars"></div><div class="small">按记录频次展示最近 14 天</div></div><div class="panel"><h2>最近记录</h2><div id="recent"></div></div></div></section>
-<section class="view" id="entry"><div class="top"><div><h1 id="entryTitle">新建记录</h1><div class="sub">记录只会保存到当前选中的数据集。</div></div></div><div class="panel"><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions"><button type="submit" id="saveBtn">保存记录</button><button type="reset" class="secondary">清空</button><button type="button" class="secondary" onclick="editing=null;show('records')">取消</button></div></form></div></section>
+<div class="datasetbar"><b>当前数据集</b><select id="datasetSelect" aria-label="切换当前数据集"></select><span class="small" id="datasetMeta"></span><button type="button" id="themeToggle" class="secondary" aria-label="切换外观">☾ 深色</button></div>
+<section class="view active" id="home"><div class="top"><div><h1 id="homeTitle">个人数据工作台</h1><div class="sub">独立管理不同主题的数据，跨设备云端同步。</div></div><div><span class="status ok" id="syncStatus">云端已连接</span></div></div><div class="cards"><div class="card"><div class="label">当前数据集记录</div><div class="metric" id="total">0</div></div><div class="card"><div class="label">最近 7 天</div><div class="metric" id="week">0</div></div><div class="card"><div class="label">字段数量</div><div class="metric" id="fieldsCount">0</div></div></div><div class="layout"><div class="panel"><h2>最近记录趋势</h2><div class="bars" id="homeBars"></div><div class="small">按记录频次展示最近 14 天</div></div><div class="panel"><h2>最近记录</h2><div id="recent"></div></div></div></section>
+<section class="view" id="entry"><div class="top"><div><h1 id="entryTitle">新建记录</h1><div class="sub">记录只会保存到当前选中的数据集。</div></div><button type="button" id="newDatasetFromEntry">＋ 新建数据集</button></div><div class="panel"><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions"><button type="submit" id="saveBtn">保存记录</button><button type="reset" class="secondary">清空</button><button type="button" class="secondary" onclick="editing=null;show('records')">取消</button></div></form></div></section>
 <section class="view" id="analysis"><div class="top"><div><h1 id="analysisTitle">数据分析</h1><div class="sub" id="analysisSubtitle">分析当前数据集中的数据变化。</div></div></div><div id="insuranceAnalysis" class="hidden"><div class="panel"><div class="ins-filter"><b>统计周期</b><select id="insuranceYear"></select><select id="insuranceMonth"><option value="all">全部月份</option><option value="01">1月</option><option value="02">2月</option><option value="03">3月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><span class="small" id="insuranceCount"></span></div></div><div class="ins-metrics"><div class="ins-metric"><div class="label">医疗总费用</div><div class="v" id="insTotal">¥0.00</div></div><div class="ins-metric"><div class="label">统筹基金支付</div><div class="v" id="insFund">¥0.00</div></div><div class="ins-metric"><div class="label">英大补助金额</div><div class="v" id="insSubsidy">¥0.00</div></div><div class="ins-metric"><div class="label">最终个人支付</div><div class="v" id="insSelf">¥0.00</div></div></div><div class="ins-grid"><div class="panel"><h2>月度费用趋势</h2><div id="insuranceMonthly"></div><div class="ins-legend"><span><i style="background:#315ee8"></i>统筹基金</span><span><i style="background:#20a36b"></i>英大补助</span><span><i style="background:#f0a43a"></i>最终个人支付</span></div></div><div class="panel"><h2>费用承担结构</h2><div id="insuranceStructure"></div><div class="small" id="insuranceRates" style="margin-top:12px"></div></div></div><div class="ins-grid"><div class="panel"><h2>医院费用排行</h2><div class="tablewrap"><table class="ins-table"><thead><tr><th>医院</th><th>就诊次数</th><th>医疗总费用</th><th>最终自付</th></tr></thead><tbody id="insuranceHospitals"></tbody></table></div></div><div class="panel"><h2>医保外费用分析</h2><div id="insuranceOutside"></div></div></div></div><div id="bodyAnalysis" class="hidden">
 <div class="body-filter panel"><div><b>身体数据概览</b><div class="small">按记录时间追踪身体成分变化</div></div><div class="body-controls"><div class="body-date-filter"><span class="small">自定义日期</span><label>开始 <input id="bodyStartDate" type="date" aria-label="开始日期"></label><label>结束 <input id="bodyEndDate" type="date" aria-label="结束日期"></label></div><div class="toolbar"><select id="bodyRange" aria-label="快捷记录筛选"><option value="all">全部记录</option><option value="30">近 30 条</option><option value="10">近 10 条</option></select><select id="bodyMetric" aria-label="查看指标"><option value="体重(KG)">体重</option><option value="体脂(%)">体脂率</option><option value="肌肉(KG)">肌肉量</option><option value="BMI">BMI</option><option value="内脏脂肪">内脏脂肪</option><option value="皮下脂肪(%)">皮下脂肪</option></select></div></div></div>
 <div class="body-metrics" id="bodyMetrics"></div>
@@ -32,8 +384,8 @@ main{padding:30px clamp(16px,3vw,42px)}.top h1{letter-spacing:-.6px;font-size:27
 <section class="view" id="records"><div class="top"><div><h1>数据记录</h1><div class="sub">当前数据集的记录，可检索、编辑、删除。</div></div><button onclick="show('entry')">＋ 新建</button></div><div class="panel"><div class="toolbar"><input id="search" placeholder="搜索记录…"><button class="secondary" onclick="exportCSV()">导出 CSV</button><button class="secondary" onclick="loadCloudData()">刷新数据</button></div><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div></section>
 <section class="view" id="settings"><div class="top"><div><h1>字段设置</h1><div class="sub">修改字段配置不会删除历史记录中的原始值。</div></div></div><div class="panel"><div class="toolbar"><input id="newName" placeholder="字段名称"><select id="newType"><option value="text">文字</option><option value="number">数字</option><option value="date">日期</option><option value="datetime">日期时间</option><option value="select">选项</option><option value="textarea">长文本</option></select><input id="newOptions" placeholder="选项，用逗号分隔"><button onclick="addField()">添加字段</button></div><div id="fieldList"></div><div class="actions"><button class="secondary" onclick="restoreFields()">恢复基础字段</button></div></div></section>
 <section class="view" id="datasets"><div class="top"><div><h1>数据集管理</h1><div class="sub">每个数据集拥有独立字段、记录和分析。</div></div><button id="newDatasetBtn2">＋ 新建数据集</button></div><div class="panel"><div id="datasetList"></div><div class="hint" style="margin-top:14px">删除数据集目前采用保护机制：只有没有记录的数据集才能删除，避免误删历史数据。需要清理时请先导出数据。</div></div></section>
-<section class="view" id="import"><div class="top"><div><h1>导入历史数据</h1><div class="sub">支持 Excel（.xlsx/.xls）和 CSV。导入前请先选择目标数据集。</div></div></div><div class="panel"><div class="hint">导入规则：首行作为字段名；与当前数据集字段名称完全相同的列会自动映射。日期字段会用于记录日期。不会自动删除或覆盖已有记录。</div><div class="field" style="margin-top:15px"><label>选择 Excel / CSV 文件</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv"></div><div id="importPreview" style="margin-top:15px"></div><div class="actions"><button id="doImportBtn" disabled>确认导入</button><button class="secondary" onclick="show('records')">返回记录</button></div></div></section>
-</main></div><nav class="mobilebar"><button class="active" data-view="home">⌂<br>总览</button><button data-view="entry">＋<br>录入</button><button data-view="analysis">▥<br>分析</button><button data-view="records">▤<br>记录</button><button data-view="settings">⚙<br>字段</button><button data-view="datasets">▦<br>数据集</button></nav></div>
+<section class="view" id="import"><div class="top"><div><h1>导入历史数据</h1><div class="sub">支持 Excel（.xlsx/.xls）和 CSV。导入前请先选择目标数据集。</div></div></div><div class="panel"><div class="hint">导入规则：首行作为字段名，按字段名称映射。导入前会检测完全重复和疑似重复：完全重复自动跳过；疑似重复会列出差异，供你选择保留云端、采用文件记录或两条都保留。未确认前不会写入数据。</div><div class="field" style="margin-top:15px"><label>选择 Excel / CSV 文件</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv"></div><div id="importPreview" style="margin-top:15px"></div><div class="actions"><button id="doImportBtn" disabled>确认导入</button><button class="secondary" onclick="show('records')">返回记录</button></div></div></section>
+</main></div><div id="mobileMoreMenu" class="mobile-more-menu hidden"><button type="button" data-view="settings">⚙　字段设置</button><button type="button" data-view="datasets">▦　数据集管理</button></div><nav class="mobilebar"><button class="active" data-view="home"><span class="nav-icon">⌂</span><span>总览</span></button><button data-view="entry"><span class="nav-icon">＋</span><span>录入</span></button><button data-view="analysis"><span class="nav-icon">▥</span><span>分析</span></button><button data-view="records"><span class="nav-icon">▤</span><span>记录</span></button><button type="button" id="mobileMoreBtn"><span class="nav-icon">•••</span><span>更多</span></button></nav></div>
 <script>
 const defaults=[{name:'标题',type:'text'},{name:'数值',type:'number'},{name:'日期',type:'date'},{name:'备注',type:'textarea'}];
 let fields=[],records=[],templates=[],currentTemplate=null,editing=null,client=null,currentUser=null,pendingImport=[];
@@ -51,18 +403,135 @@ async function enterApp(){setScreen('app');$('userEmail').textContent=currentUse
 function getDefaultDatasetId(){return currentUser?.user_metadata?.flowdata_default_template_id||templates.find(t=>t.name==='人体成分分析')?.id||templates[0]?.id||''}
 async function loadTemplates(){let {data,error}=await client.from('record_templates').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:true});if(error)throw error;templates=data||[];if(!templates.length){let {data:d,error:e}=await client.from('record_templates').insert({user_id:currentUser.id,name:'默认记录模板',description:'FlowData 默认模板',fields:defaults}).select().single();if(e)throw e;templates=[d]}let preferred=getDefaultDatasetId();currentTemplate=templates.find(t=>t.id===preferred)||templates.find(t=>t.id===currentTemplate?.id)||templates[0];applyTemplate();drawDatasetControls()}
 function applyTemplate(){fields=Array.isArray(currentTemplate?.fields)?currentTemplate.fields:[];if(!fields.length)fields=defaults.map(x=>({...x}));}
-function drawDatasetControls(){let defaultId=getDefaultDatasetId();$('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');$('datasetSelect').value=currentTemplate?.id||'';$('datasetMeta').textContent=`${templates.length} 个数据集`;$('datasetList').innerHTML=templates.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><div><b>${esc(t.name)}</b>${t.id===defaultId?' <span class="pill">默认</span>':''}<div class="small">${(t.fields||[]).length} 个字段</div></div><div><button class="secondary" onclick="switchDataset('${t.id}')">打开</button> <button class="secondary" onclick="setDefaultDataset('${t.id}')">设为默认</button> <button class="danger" onclick="deleteDataset('${t.id}')">删除</button></div></div>`).join('')}
+function drawDatasetControls(){
+ let defaultId=getDefaultDatasetId();
+ $('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');
+ $('datasetSelect').value=currentTemplate?.id||'';
+ $('datasetMeta').textContent=`${templates.length} 个数据集`;
+ $('datasetList').innerHTML=templates.map(t=>`<div class="dataset-item">
+  <div class="dataset-item-main">
+   <div class="dataset-item-name">${esc(t.name)}${t.id===defaultId?' <span class="pill">默认</span>':''}${t.id===currentTemplate?.id?' <span class="small">正在使用</span>':''}</div>
+   <div class="dataset-item-meta">${(t.fields||[]).length} 个字段 · ${t.id===currentTemplate?.id?'当前数据集':'独立记录与分析'}</div>
+  </div>
+  <div class="dataset-item-actions">
+   <button type="button" class="secondary dataset-open" onclick="switchDataset('${t.id}')">${t.id===currentTemplate?.id?'当前使用':'打开'}</button>
+   <details class="dataset-menu">
+    <summary aria-label="更多数据集操作" title="更多操作">⋯</summary>
+    <div class="dataset-menu-pop">
+     <button type="button" onclick="setDefaultDataset('${t.id}');this.closest('details').open=false">${t.id===defaultId?'已是默认数据集':'设为默认'}</button>
+     <button type="button" onclick="renameDataset('${t.id}');this.closest('details').open=false">重命名</button>
+     <button type="button" class="danger" onclick="deleteDataset('${t.id}');this.closest('details').open=false">删除数据集</button>
+    </div>
+   </details>
+  </div>
+ </div>`).join('')||'<div class="empty">还没有数据集。</div>';
+}
 async function setDefaultDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;let {data,error}=await client.auth.updateUser({data:{flowdata_default_template_id:id}});if(error){alert('设置默认数据集失败：'+error.message);return}currentUser=data.user;drawDatasetControls();alert(`已将“${t.name}”设为默认数据集。以后在手机和电脑登录时都会优先打开它。`)}
 $('datasetSelect').onchange=()=>switchDataset($('datasetSelect').value);
-async function switchDataset(id){if(id===currentTemplate?.id)return;let t=templates.find(x=>x.id===id);if(!t)return;currentTemplate=t;applyTemplate();editing=null;records=[];drawDatasetControls();drawForm();$('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;$('syncStatus').textContent='正在切换数据集…';$('syncStatus').className='status';show('home');try{await loadCloudData();$('syncStatus').textContent='云端已连接';$('syncStatus').className='status ok'}catch(e){$('syncStatus').textContent='同步失败';$('syncStatus').className='status err';alert('切换数据集失败：'+e.message)}}
-async function createDataset(){let name=prompt('请输入新数据集名称，例如：人体成分分析');if(!name||!name.trim())return;name=name.trim();if(templates.some(t=>t.name===name)){alert('已有同名数据集，请换一个名称');return}let raw=prompt('请输入字段名称，使用英文逗号或中文逗号分隔。也可以留空后在字段设置中添加。','日期,体重,备注');let names=(raw||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean);let fs=names.map(n=>({name:n,type:/时间|时刻/.test(n)?'datetime':/日期/.test(n)?'date':/(体重|BMI|费用|支付|基金|医保内|医保外（英大）|医保外（闽政通）|金额|补助|基数|比例|率|量|时长|次数|面积|年龄|得分|代谢|体脂|水分|肌肉|骨量|内脏|蛋白质|控制体重|去脂体重|肥胖度)/i.test(n)?'number':'text'}));let {data,error}=await client.from('record_templates').insert({user_id:currentUser.id,name,description:'自定义数据集',fields:fs}).select().single();if(error){alert('创建失败：'+error.message);return}templates.push(data);currentTemplate=data;applyTemplate();await loadCloudData();drawDatasetControls();show('settings')}
-$('newDatasetBtn').onclick=createDataset;$('newDatasetBtn2').onclick=createDataset;
-$('renameDatasetBtn').onclick=async()=>{if(!currentTemplate)return;let name=prompt('修改数据集名称',currentTemplate.name);if(!name||!name.trim())return;let {data,error}=await client.from('record_templates').update({name:name.trim(),updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error){alert('修改失败：'+error.message);return}currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()};
+async function switchDataset(id){
+ const target=templates.find(x=>x.id===id);
+ if(!target)return;
+ // Every selection is treated as a fresh load, even if the in-memory template
+ // already matches the select value. This avoids a stale early-return state.
+ const requestVersion=++datasetLoadVersion;
+ currentTemplate=target;
+ applyTemplate();
+ editing=null;
+ records=[];
+ drawDatasetControls();
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;
+ $('syncStatus').textContent='正在切换数据集…';
+ $('syncStatus').className='status';
+ try{
+  const {data,error}=await client.from('data_records').select('*')
+   .eq('user_id',currentUser.id).eq('template_id',target.id)
+   .order('record_date',{ascending:false}).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(requestVersion!==datasetLoadVersion||currentTemplate?.id!==target.id)return;
+  records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));
+  // Render only after the selected template, its fields, and its records are in sync.
+  applyTemplate();
+  renderDatasetViews();
+  const activeView=document.querySelector('.view.active')?.id;
+  if(activeView==='analysis')drawAnalysis();
+  else if(activeView==='records')drawRecords();
+  else if(activeView==='home')drawHome();
+  $('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`;
+  $('syncStatus').textContent=`已加载 ${records.length} 条记录`;
+  $('syncStatus').className='status ok';
+ }catch(e){
+  $('syncStatus').textContent='同步失败';
+  $('syncStatus').className='status err';
+  alert('切换数据集失败：'+(e?.message||e));
+ }
+}
+async function createDataset(fromView='entry'){
+ let name=prompt('请输入新数据集名称，例如：人体成分分析');
+ if(!name||!name.trim())return;
+ name=name.trim();
+ if(templates.some(t=>t.name===name)){alert('已有同名数据集，请换一个名称');return}
+ let raw=prompt('请输入字段名称，使用英文逗号或中文逗号分隔。也可以留空后在字段设置中添加。','日期,体重,备注');
+ let names=(raw||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+ let fs=names.map(n=>({name:n,type:/时间|时刻/.test(n)?'datetime':/日期/.test(n)?'date':/(体重|BMI|费用|支付|基金|医保内|医保外（英大）|医保外（闽政通）|金额|补助|基数|比例|率|量|时长|次数|面积|年龄|得分|代谢|体脂|水分|肌肉|骨量|内脏|蛋白质|控制体重|去脂体重|肥胖度)/i.test(n)?'number':'text'}));
+ let {data,error}=await client.from('record_templates').insert({user_id:currentUser.id,name,description:'自定义数据集',fields:fs}).select().single();
+ if(error){alert('创建失败：'+error.message);return}
+ templates.push(data);currentTemplate=data;applyTemplate();
+ try{await loadCloudData()}catch(e){alert('数据集已创建，但加载记录失败：'+e.message)}
+ drawDatasetControls();show(fromView==='datasets'?'datasets':'entry');
+}
+$('newDatasetBtn2').onclick=()=>createDataset('datasets');
+$('newDatasetFromEntry').onclick=()=>createDataset('entry');
+async function renameDataset(id){
+ let t=templates.find(x=>x.id===id);if(!t)return;
+ let name=prompt('修改数据集名称',t.name);
+ if(!name||!name.trim())return;
+ name=name.trim();
+ if(templates.some(x=>x.id!==id&&x.name===name)){alert('已有同名数据集，请换一个名称');return}
+ let {data,error}=await client.from('record_templates').update({name,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id).select().single();
+ if(error){alert('修改失败：'+error.message);return}
+ templates=templates.map(x=>x.id===id?data:x);
+ if(currentTemplate?.id===id)currentTemplate=data;
+ drawDatasetControls();drawHome();
+}
 async function deleteDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;if(templates.length===1){alert('至少保留一个数据集。');return}let {count,error}=await client.from('data_records').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('template_id',id);if(error){alert('检查记录失败：'+error.message);return}if(count>0){alert(`该数据集还有 ${count} 条记录。为保护数据，目前不能删除。请先导出并清理记录。`);return}if(!confirm(`确定删除空数据集“${t.name}”吗？`))return;let {error:e}=await client.from('record_templates').delete().eq('id',id).eq('user_id',currentUser.id);if(e){alert('删除失败：'+e.message);return}templates=templates.filter(x=>x.id!==id);currentTemplate=templates[0];applyTemplate();await loadCloudData();drawDatasetControls()}
 async function saveTemplate(){let {data,error}=await client.from('record_templates').update({name:currentTemplate.name,fields,updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error)throw error;currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()}
-async function loadCloudData(){if(!client||!currentUser||!currentTemplate)return;let requestedTemplateId=currentTemplate.id;let {data,error}=await client.from('data_records').select('*').eq('user_id',currentUser.id).eq('template_id',requestedTemplateId).order('record_date',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;if(currentTemplate?.id!==requestedTemplateId)return;records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));drawHome();let active=document.querySelector('.view.active')?.id;if(active==='records')drawRecords();if(active==='settings')drawSettings();if(active==='entry'&&!editing)drawForm();if(active==='analysis')drawAnalysis();$('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`}
+function renderDatasetViews(){
+ const tasks=[['总览',drawHome],['数据记录',drawRecords],['分析',drawAnalysis],['字段设置',drawSettings],['数据录入',()=>{if(!editing)drawForm()}]];
+ const errors=[];
+ tasks.forEach(([name,fn])=>{try{fn()}catch(err){console.error('FlowData 页面刷新失败：'+name,err);errors.push(name+'：'+(err?.message||err))}});
+ try{drawDatasetControls()}catch(err){console.error('FlowData 数据集控件刷新失败',err);errors.push('数据集控件：'+(err?.message||err))}
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`;
+ if(errors.length)throw new Error('以下页面刷新失败：'+errors.join('；'));
+}
+let datasetLoadVersion=0;
+async function loadCloudData(){
+ if(!client||!currentUser||!currentTemplate)return false;
+ const requestedTemplateId=currentTemplate.id;
+ const requestVersion=++datasetLoadVersion;
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;
+ const {data,error}=await client.from('data_records').select('*').eq('user_id',currentUser.id).eq('template_id',requestedTemplateId).order('record_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error)throw error;
+ // Ignore an older response if the user switched datasets again while it was loading.
+ if(requestVersion!==datasetLoadVersion||currentTemplate?.id!==requestedTemplateId)return false;
+ records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));
+ renderDatasetViews();
+ // Explicitly refresh the visible page after data and template state are both settled.
+ const activeView=document.querySelector('.view.active')?.id;
+ if(activeView==='analysis')drawAnalysis();
+ else if(activeView==='records')drawRecords();
+ else if(activeView==='home')drawHome();
+ return true;
+}
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='analysis')drawAnalysis();if(v==='records')drawRecords();if(v==='settings')drawSettings();if(v==='entry')drawForm();if(v==='datasets')drawDatasetControls();drawHome()}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+const mobileMoreBtn=$('mobileMoreBtn'),mobileMoreMenu=$('mobileMoreMenu');
+function closeMobileMore(){mobileMoreMenu?.classList.add('hidden')}
+mobileMoreBtn?.addEventListener('click',()=>mobileMoreMenu.classList.toggle('hidden'));
+document.querySelectorAll('[data-view]').forEach(b=>{if(b.id==='mobileMoreBtn')return;b.onclick=()=>{closeMobileMore();show(b.dataset.view)}});
+document.addEventListener('click',e=>{let target=e.target;if(mobileMoreMenu&&!mobileMoreMenu.contains(target)&&!target.closest?.('#mobileMoreBtn'))closeMobileMore()});
+const themeToggle=$('themeToggle');
+function applyTheme(theme){document.documentElement.dataset.theme=theme;localStorage.setItem('fd_theme',theme);if(themeToggle)themeToggle.textContent=theme==='dark'?'☀ 浅色':'☾ 深色';}
+applyTheme(localStorage.getItem('fd_theme')||'light');
+themeToggle?.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 function dateToday(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const insuranceCalculatedFields=['个人支付','医保外（闽政通）','最终个人支付','补助比例（%）'];
 function isInsuranceDataset(){
@@ -78,9 +547,9 @@ function isInsuranceDataset(){
 function round2(n){return Number.isFinite(n)?Number(n.toFixed(2)):''}
 function calculateInsurance(obj){if(!isInsuranceDataset())return obj;const num=k=>{let v=obj[k];return v===''||v==null?NaN:Number(String(v).replace(/,/g,''))};const total=num('医疗总费用'),fund=num('统筹基金支付'),inScope=num('医保内（闽政通/英大）'),subsidy=num('补助金额'),base=num('补助基数');obj['个人支付']=Number.isFinite(total)&&Number.isFinite(fund)?round2(total-fund):'';obj['医保外（闽政通）']=Number.isFinite(total)&&Number.isFinite(inScope)?round2(total-inScope):'';obj['最终个人支付']=Number.isFinite(num('个人支付'))&&Number.isFinite(subsidy)?round2(num('个人支付')-subsidy):'';obj['补助比例（%）']=Number.isFinite(subsidy)&&Number.isFinite(base)&&base!==0?round2(subsidy/base*100):'';return obj}
 function refreshInsuranceCalculations(){if(!isInsuranceDataset())return;let obj={};fields.forEach((f,i)=>{let el=document.querySelector(`[name=f${i}]`);obj[f.name]=el?el.value:''});calculateInsurance(obj);let finalIndex=fields.findIndex(f=>f.name==='最终个人支付'),finalEl=finalIndex>=0?document.querySelector(`[name=f${finalIndex}]`):null;if(finalEl)finalEl.value=obj['最终个人支付']??''}
-function drawForm(){let el=$('formFields');let insurance=isInsuranceDataset();let hiddenCalc=['个人支付','医保外（闽政通）','补助比例（%）'];let priority=['日期','医院','项目','医疗总费用','统筹基金支付','补助基数','补助金额'];let ordered=insurance?[...priority.map(n=>fields.findIndex(f=>f.name===n)).filter(i=>i>=0),...fields.map((f,i)=>i).filter(i=>!priority.includes(fields[i].name)&&!insuranceCalculatedFields.includes(fields[i].name)&&fields[i].name!=='最终个人支付'),...fields.map((f,i)=>i).filter(i=>f.name==='最终个人支付')]:fields.map((f,i)=>i);let renderField=i=>{let f=fields[i],v=f.type==='date'?dateToday():f.type==='datetime'?new Date().toISOString().slice(0,16):'';let calculated=insurance&&f.name==='最终个人支付';let required=insurance&&priority.includes(f.name);let req=required?'required':'';let inp=f.type==='textarea'?`<textarea name="f${i}" placeholder="填写${esc(f.name)}" ${req}></textarea>`:f.type==='select'?`<select name="f${i}" ${req}><option value="">请选择</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:`<input type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='datetime'?'datetime-local':'text'}" name="f${i}" placeholder="${calculated?'系统自动计算':`填写${esc(f.name)}`}" ${(f.type==='date'||f.type==='datetime')?`value="${v}"`:''} ${calculated?'readonly class="calculated"':''} ${req}>`;return `<div class="field ${f.type==='textarea'?'full':''}"><label>${esc(f.name)}${required?' *':''}${calculated?'（自动计算）':''}</label>${inp}</div>`};el.innerHTML=ordered.map(renderField).join('')+(insurance?'<div class="hint field full">个人支付、医保外（闽政通）、补助比例（%）由系统自动计算并保存，不在填写页面显示。</div>':'');$('recordForm').oninput=refreshInsuranceCalculations;$('recordForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),obj={};fields.forEach((f,i)=>obj[f.name]=fd.get('f'+i)??'');calculateInsurance(obj);let dateField=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime'),recordDate=(dateField&&obj[dateField.name])||dateToday();$('saveBtn').disabled=true;try{let payload={user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(recordDate),data:obj,notes:String(obj['备注']||'')};let result=editing?await client.from('data_records').update(payload).eq('id',editing).eq('user_id',currentUser.id):await client.from('data_records').insert(payload);if(result.error)throw result.error;editing=null;e.target.reset();await loadCloudData();show('home');alert('已保存到当前数据集。')}catch(err){alert('保存失败：'+err.message)}finally{$('saveBtn').disabled=false}}}
+function drawForm(){let el=$('formFields');let insurance=isInsuranceDataset();let hiddenCalc=['个人支付','医保外（闽政通）','补助比例（%）'];let priority=['日期','医院','项目','医疗总费用','统筹基金支付','补助基数','补助金额'];let ordered=insurance?[...priority.map(n=>fields.findIndex(f=>f.name===n)).filter(i=>i>=0),...fields.map((f,i)=>i).filter(i=>!priority.includes(fields[i].name)&&!insuranceCalculatedFields.includes(fields[i].name)&&fields[i].name!=='最终个人支付'),...fields.map((f,i)=>i).filter(i=>fields[i].name==='最终个人支付')]:fields.map((f,i)=>i);let renderField=i=>{let f=fields[i],v=f.type==='date'?dateToday():f.type==='datetime'?new Date().toISOString().slice(0,16):'';let calculated=insurance&&f.name==='最终个人支付';let required=insurance&&priority.includes(f.name);let req=required?'required':'';let inp=f.type==='textarea'?`<textarea name="f${i}" placeholder="填写${esc(f.name)}" ${req}></textarea>`:f.type==='select'?`<select name="f${i}" ${req}><option value="">请选择</option>${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select>`:`<input type="${f.type==='number'?'number':f.type==='date'?'date':f.type==='datetime'?'datetime-local':'text'}" name="f${i}" placeholder="${calculated?'系统自动计算':`填写${esc(f.name)}`}" ${(f.type==='date'||f.type==='datetime')?`value="${v}"`:''} ${calculated?'readonly class="calculated"':''} ${req}>`;return `<div class="field ${f.type==='textarea'?'full':''}"><label>${esc(f.name)}${required?' *':''}${calculated?'（自动计算）':''}</label>${inp}</div>`};el.innerHTML=ordered.map(renderField).join('')+(insurance?'<div class="hint field full">个人支付、医保外（闽政通）、补助比例（%）由系统自动计算并保存，不在填写页面显示。</div>':'');$('recordForm').oninput=refreshInsuranceCalculations;$('recordForm').onsubmit=async e=>{e.preventDefault();let fd=new FormData(e.target),obj={};fields.forEach((f,i)=>obj[f.name]=fd.get('f'+i)??'');calculateInsurance(obj);let dateField=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime'),recordDate=(dateField&&obj[dateField.name])||dateToday();$('saveBtn').disabled=true;try{let payload={user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(recordDate),data:obj,notes:String(obj['备注']||'')};let result=editing?await client.from('data_records').update(payload).eq('id',editing).eq('user_id',currentUser.id):await client.from('data_records').insert(payload);if(result.error)throw result.error;editing=null;e.target.reset();await loadCloudData();show('home');alert('已保存到当前数据集。')}catch(err){alert('保存失败：'+err.message)}finally{$('saveBtn').disabled=false}}}
 function normalizeDate(v){if(!v)return dateToday();let s=String(v).trim();let m=s.match(/^(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:dateToday()}
-function drawRecords(){if(!$('search'))return;let q=($('search').value||'').toLowerCase();$('thead').innerHTML='<tr>'+fields.map(f=>`<th>${esc(f.name)}</th>`).join('')+'<th>操作</th></tr>';$('tbody').innerHTML=records.filter(r=>JSON.stringify(r).toLowerCase().includes(q)).map(r=>`<tr>${fields.map(f=>`<td>${esc(r[f.name])}</td>`).join('')}<td><button class="secondary" onclick="editRecord('${r.id}')">编辑</button> <button class="danger" onclick="delRecord('${r.id}')">删除</button></td></tr>`).join('')||`<tr><td colspan="${fields.length+1}" class="empty">当前数据集还没有记录</td></tr>`;$('search').oninput=drawRecords}
+function drawRecords(){if(!$('search'))return;let q=($('search').value||'').toLowerCase();$('thead').innerHTML='<tr><th class="record-actions-head">操作</th>'+fields.map(f=>`<th>${esc(f.name)}</th>`).join('')+'</tr>';$('tbody').innerHTML=records.filter(r=>JSON.stringify(r).toLowerCase().includes(q)).map(r=>`<tr><td class="record-actions"><button class="secondary" onclick="editRecord('${r.id}')">编辑</button><button class="danger" onclick="delRecord('${r.id}')">删除</button></td>${fields.map(f=>`<td>${esc(r[f.name])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${fields.length+1}" class="empty">当前数据集还没有记录</td></tr>`;$('search').oninput=drawRecords}
 function editRecord(id){let r=records.find(x=>x.id===id);if(!r)return;editing=id;show('entry');$('entryTitle').textContent='编辑记录';fields.forEach((f,i)=>{let el=document.querySelector(`[name=f${i}]`);if(el){let value=r[f.name]??'';if(f.type==='datetime'&&value)value=String(value).replace(' ','T').slice(0,16);el.value=value}})}
 async function delRecord(id){if(!confirm('确定删除这条云端记录？'))return;let {error}=await client.from('data_records').delete().eq('id',id).eq('user_id',currentUser.id).eq('template_id',currentTemplate.id);if(error){alert('删除失败：'+error.message);return}await loadCloudData()}
 function drawSettings(){$('fieldList').innerHTML=fields.map((f,i)=>`<div class="fieldrow"><input id="fn${i}" value="${esc(f.name)}" aria-label="字段名称"><select id="ft${i}"><option value="text" ${f.type==='text'?'selected':''}>文字</option><option value="number" ${f.type==='number'?'selected':''}>数字</option><option value="date" ${f.type==='date'?'selected':''}>日期</option><option value="datetime" ${f.type==='datetime'?'selected':''}>日期时间</option><option value="select" ${f.type==='select'?'selected':''}>选项</option><option value="textarea" ${f.type==='textarea'?'selected':''}>长文本</option></select><input class="opts" id="fo${i}" value="${esc((f.options||[]).join(','))}" placeholder="选项（逗号分隔）"><button class="secondary" onclick="updateField(${i})">保存</button><button class="danger" onclick="removeField(${i})">删除</button></div>`).join('')||'<div class="empty">还没有字段，请添加字段。</div>';$('fieldsCount').textContent=fields.length}
@@ -124,9 +593,103 @@ function isBodyDataset(){let names=fields.map(f=>f.name);return /人体成分|�
 function drawAnalysis(){let insurance=isInsuranceDataset(),body=!insurance&&isBodyDataset();$('insuranceAnalysis').classList.toggle('hidden',!insurance);$('bodyAnalysis').classList.toggle('hidden',!body);$('genericAnalysis').classList.toggle('hidden',insurance||body);$('analysisTitle').textContent=insurance?'医保报销分析':body?'人体成分分析':'数据分析';$('analysisSubtitle').textContent=insurance?'查看医疗支出、医保统筹、英大补助及个人承担情况。':body?'追踪体重、体脂、肌肉量及身体成分变化。':'仅分析当前数据集中的数字字段。';if(insurance){drawInsuranceAnalysis();return}if(body){drawBodyAnalysis();return}let nums=fields.filter(f=>f.type==='number'),sel=$('chartField'),old=sel.value;sel.innerHTML=nums.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');if(!nums.length){$('analysisBars').innerHTML='<div class="empty">请在字段设置中添加数字类型字段。</div>';$('chartStats').textContent='';return}if(nums.some(f=>f.name===old))sel.value=old;sel.onchange=drawAnalysis;$('chartRange').onchange=drawAnalysis;let name=sel.value,rs=records.filter(r=>r[name]!==''&&r[name]!=null).slice().reverse();if($('chartRange').value!=='all')rs=rs.slice(-30);let vals=rs.map(r=>Number(r[name])).filter(Number.isFinite),max=Math.max(...vals,1),min=vals.length?Math.min(...vals):0;$('analysisBars').innerHTML=rs.map(r=>{let val=Number(r[name]);return `<div class="barcol" title="${esc(r[name])} · ${esc(r.date||'')}"><span class="barlabel">${esc(r[name])}</span><div class="bar" style="height:${Math.max(val/max*230,2)}px"></div><span class="barlabel">${esc(String(r.date||'').slice(5,10))}</span></div>`}).join('')||'<div class="empty">暂无数字记录</div>';let avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;$('chartStats').textContent=vals.length?`记录 ${vals.length} 条 · 平均 ${avg.toFixed(2)} · 最小 ${min} · 最大 ${Math.max(...vals)}`:'暂无统计数据'}
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 function exportCSV(){let csv=[fields.map(f=>csvCell(f.name)).join(','),...records.map(r=>fields.map(f=>csvCell(r[f.name])).join(','))].join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentTemplate?.name||'FlowData')+'.csv';a.click();URL.revokeObjectURL(a.href)}
-// Excel / CSV import: first row is the header; exact field-name mapping is used.
-$('importFile').onchange=async e=>{let file=e.target.files[0];pendingImport=[];$('doImportBtn').disabled=true;$('importPreview').innerHTML='';if(!file)return;if(!window.XLSX){alert('Excel 解析组件加载失败，请刷新页面后重试。');return}try{let buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length){$('importPreview').textContent='文件中没有数据行。';return}let headers=Object.keys(rows[0]),matched=headers.filter(h=>fields.some(f=>f.name===h));if(!matched.length){$('importPreview').innerHTML='<div class="hint">没有找到与当前数据集字段名称完全一致的列。请检查 Excel 第一行的列名，或先在字段设置中创建对应字段。</div>';return}pendingImport=rows.map(row=>{let obj={};fields.forEach(f=>{if(headers.includes(f.name))obj[f.name]=row[f.name]??''});let df=fields.find(f=>f.type==='date'||f.type==='datetime'),rawDate=df?obj[df.name]:'';calculateInsurance(obj);return {user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(rawDate),data:obj,notes:String(obj['备注']||'')}}).filter(x=>Object.values(x.data).some(v=>String(v??'').trim()!==''));$('importPreview').innerHTML=`<div class="hint">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。将导入 ${pendingImport.length} 条记录，不会覆盖现有数据。</div><div class="small" style="margin-top:8px">字段映射：${matched.map(h=>`${esc(h)} → ${esc(h)}`).join('；')}</div>`;$('doImportBtn').disabled=!pendingImport.length}catch(err){$('importPreview').textContent='读取文件失败：'+err.message}};
-$('doImportBtn').onclick=async()=>{if(!pendingImport.length)return;if(!confirm(`确认向“${currentTemplate.name}”导入 ${pendingImport.length} 条记录？`))return;$('doImportBtn').disabled=true;$('doImportBtn').textContent='正在导入…';try{for(let i=0;i<pendingImport.length;i+=100){let {error}=await client.from('data_records').insert(pendingImport.slice(i,i+100));if(error)throw error}alert(`导入完成：${pendingImport.length} 条。`);pendingImport=[];$('importPreview').innerHTML='';$('importFile').value='';await loadCloudData();show('records')}catch(err){alert('导入中断：'+err.message+'。已成功写入的批次不会自动回滚，请刷新记录核对后再继续。')}finally{$('doImportBtn').disabled=!pendingImport.length;$('doImportBtn').textContent='确认导入'}};
+// Excel / CSV import with duplicate detection and per-conflict decisions.
+let importConflicts=[], importExactSkipped=0, importUniqueIndexes=[], importMatchedSummary='';
+function importValue(v){return String(v??'').trim().replace(/\\s+/g,' ').toLowerCase()}
+function importDate(obj){const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');if(!df||!String(obj[df.name]??'').trim())return '';return normalizeDate(obj[df.name])}
+function importSignature(obj){return fields.map(f=>importValue(obj[f.name])).join('\\u001f')}
+function compareImportRecords(incoming,existing){
+ const dateA=importDate(incoming),dateB=String(existing.date||existing.record_date||'').slice(0,10);
+ if(!dateA||dateA!==dateB)return null;
+ let same=0,diff=0,differences=[];
+ const dateField=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');
+ fields.forEach(f=>{
+  const a=importValue(incoming[f.name]),b=importValue(existing[f.name]);
+  if(!a&&!b)return;
+  if(a===b){if(a&&f.name!==dateField?.name)same++}
+  else {diff++;differences.push({name:f.name,old:existing[f.name]??'',next:incoming[f.name]??''})}
+ });
+ // Same date plus at least two other matching non-empty fields is a review candidate.
+ return diff>0&&same>=2?{same,diff,differences}:null;
+}
+function renderImportPreview(){
+ const exact=importExactSkipped, unique=importUniqueIndexes.length, conflicts=importConflicts.length;
+ let html=`<div class="hint">检测完成：待新增 <b>${unique}</b> 条；完全重复并自动跳过 <b>${exact}</b> 条；疑似重复待确认 <b>${conflicts}</b> 组。</div>`;
+ if(conflicts){
+  html+='<div class="import-conflict-list">';
+  importConflicts.forEach((c,i)=>{
+   const old=c.existing, fresh=c.item.data;
+   const showFields=fields.filter(f=>importValue(old[f.name])||importValue(fresh[f.name]));
+   html+=`<article class="import-conflict"><div class="import-conflict-title"><b>疑似重复 ${i+1}</b><span class="small">日期：${esc(importDate(fresh)||old.date||'未填写')}</span></div><div class="import-compare"><div><div class="import-side-title">云端已有记录</div>${showFields.map(f=>`<div class="import-value"><span>${esc(f.name)}</span><b>${esc(old[f.name]??'—')}</b></div>`).join('')}</div><div><div class="import-side-title">文件待导入记录</div>${showFields.map(f=>{let changed=c.differences.some(d=>d.name===f.name);return `<div class="import-value ${changed?'is-different':''}"><span>${esc(f.name)}</span><b>${esc(fresh[f.name]??'—')}</b></div>`}).join('')}</div></div><div class="import-diff-note">差异字段：${c.differences.map(d=>esc(d.name)).join('、')}</div><label class="import-decision-label">处理方式</label><select class="import-decision" data-conflict-index="${i}"><option value="keep" ${c.decision==='keep'?'selected':''}>保留云端记录，跳过文件记录</option><option value="import" ${c.decision==='import'?'selected':''}>采用文件记录，替换云端记录</option><option value="both" ${c.decision==='both'?'selected':''}>两条都保留</option></select></article>`;
+  });
+  html+='</div>';
+ }
+ $('importPreview').innerHTML=importMatchedSummary+html;
+ $('doImportBtn').disabled=!(unique||conflicts);
+ $('doImportBtn').textContent=conflicts?'确认处理并导入':'确认导入';
+}
+$('importPreview').onchange=e=>{
+ const el=e.target.closest?.('[data-conflict-index]');
+ if(!el)return;
+ const i=Number(el.dataset.conflictIndex);
+ if(importConflicts[i])importConflicts[i].decision=el.value;
+};
+$('importFile').onchange=async e=>{
+ const file=e.target.files[0];pendingImport=[];importConflicts=[];importExactSkipped=0;importUniqueIndexes=[];importMatchedSummary='';
+ $('doImportBtn').disabled=true;$('importPreview').innerHTML='';$('doImportBtn').textContent='确认导入';
+ if(!file)return;
+ if(!window.XLSX){alert('Excel 解析组件加载失败，请刷新页面后重试。');return}
+ try{
+  const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});
+  if(!rows.length){$('importPreview').textContent='文件中没有数据行。';return}
+  const headers=Object.keys(rows[0]),matched=headers.filter(h=>fields.some(f=>f.name===h));
+  if(!matched.length){$('importPreview').innerHTML='<div class="hint">没有找到与当前数据集字段名称完全一致的列。请检查 Excel 第一行的列名，或先在字段设置中创建对应字段。</div>';return}
+  pendingImport=rows.map(row=>{
+   let obj={};fields.forEach(f=>{if(headers.includes(f.name))obj[f.name]=row[f.name]??''});
+   const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime'),rawDate=df?obj[df.name]:'';
+   calculateInsurance(obj);
+   return {user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(rawDate),data:obj,notes:String(obj['备注']||'')};
+  }).filter(x=>Object.values(x.data).some(v=>String(v??'').trim()!==''));
+  const seen=new Set();
+  pendingImport.forEach((item,index)=>{
+   const sig=importSignature(item.data);
+   if(seen.has(sig)){importExactSkipped++;return}
+   seen.add(sig);
+   const exact=records.some(r=>importSignature(r)===sig);
+   if(exact){importExactSkipped++;return}
+   const candidates=records.map(r=>({record:r,comparison:compareImportRecords(item.data,r)})).filter(x=>x.comparison).sort((a,b)=>b.comparison.same-a.comparison.same);
+   if(candidates.length){const best=candidates[0];importConflicts.push({index,item,existing:best.record,differences:best.comparison.differences,decision:'keep'});}
+   else importUniqueIndexes.push(index);
+  });
+  importMatchedSummary=`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`;
+  renderImportPreview();
+ }catch(err){$('importPreview').textContent='读取文件失败：'+err.message}
+};
+$('doImportBtn').onclick=async()=>{
+ if(!pendingImport.length)return;
+ const insertItems=importUniqueIndexes.map(i=>pendingImport[i]);
+ const replaceItems=importConflicts.filter(c=>c.decision==='import');
+ const bothItems=importConflicts.filter(c=>c.decision==='both').map(c=>c.item);
+ const insertCount=insertItems.length+bothItems.length;
+ const updateCount=replaceItems.length;
+ if(!confirm(`确认处理并导入？\\n新增 ${insertCount} 条；替换云端记录 ${updateCount} 条；保留云端并跳过 ${importConflicts.filter(c=>c.decision==='keep').length} 条；完全重复跳过 ${importExactSkipped} 条。`))return;
+ $('doImportBtn').disabled=true;$('doImportBtn').textContent='正在处理…';
+ try{
+  for(let i=0;i<insertCount;i+=100){
+   const batch=[...insertItems,...bothItems].slice(i,i+100);
+   const {error}=await client.from('data_records').insert(batch);
+   if(error)throw error;
+  }
+  for(const c of replaceItems){
+   const payload={user_id:currentUser.id,template_id:currentTemplate.id,record_date:c.item.record_date,data:c.item.data,notes:c.item.notes};
+   const {error}=await client.from('data_records').update(payload).eq('id',c.existing.id).eq('user_id',currentUser.id).eq('template_id',currentTemplate.id);
+   if(error)throw error;
+  }
+  alert(`处理完成：新增 ${insertCount} 条，替换 ${updateCount} 条，跳过 ${importExactSkipped+importConflicts.filter(c=>c.decision==='keep').length} 条。`);
+  pendingImport=[];importConflicts=[];importUniqueIndexes=[];importExactSkipped=0;$('importPreview').innerHTML='';$('importFile').value='';await loadCloudData();show('records');
+ }catch(err){alert('导入/去重处理中断：'+err.message+'。已成功写入或更新的记录不会自动回滚，请刷新记录核对后再继续。')}
+ finally{$('doImportBtn').disabled=!pendingImport.length;$('doImportBtn').textContent='确认导入'}
+};
 const importBtn=document.createElement('button');importBtn.className='secondary';importBtn.textContent='导入 Excel / CSV';importBtn.onclick=()=>show('import');document.querySelector('#records .toolbar').appendChild(importBtn);
 boot();
 </script></body></html>
