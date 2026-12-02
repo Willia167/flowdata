@@ -188,7 +188,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
  .dataset-menu summary{width:36px;height:36px}
 }
 
-</style></head><body>
+.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--card);color:var(--text)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}</style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
 <div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
@@ -205,7 +205,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 <section class="view" id="records"><div class="top"><div><h1>数据记录</h1><div class="sub">当前数据集的记录，可检索、编辑、删除。</div></div><button onclick="show('entry')">＋ 新建</button></div><div class="panel"><div class="toolbar"><input id="search" placeholder="搜索记录…"><button class="secondary" onclick="exportCSV()">导出 CSV</button><button class="secondary" onclick="loadCloudData()">刷新数据</button></div><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div></section>
 <section class="view" id="settings"><div class="top"><div><h1>字段设置</h1><div class="sub">修改字段配置不会删除历史记录中的原始值。</div></div></div><div class="panel"><div class="toolbar"><input id="newName" placeholder="字段名称"><select id="newType"><option value="text">文字</option><option value="number">数字</option><option value="date">日期</option><option value="datetime">日期时间</option><option value="select">选项</option><option value="textarea">长文本</option></select><input id="newOptions" placeholder="选项，用逗号分隔"><button onclick="addField()">添加字段</button></div><div id="fieldList"></div><div class="actions"><button class="secondary" onclick="restoreFields()">恢复基础字段</button></div></div></section>
 <section class="view" id="datasets"><div class="top"><div><h1>数据集管理</h1><div class="sub">每个数据集拥有独立字段、记录和分析。</div></div><button id="newDatasetBtn2">＋ 新建数据集</button></div><div class="panel"><div id="datasetList"></div><div class="hint" style="margin-top:14px">删除数据集目前采用保护机制：只有没有记录的数据集才能删除，避免误删历史数据。需要清理时请先导出数据。</div></div></section>
-<section class="view" id="import"><div class="top"><div><h1>导入历史数据</h1><div class="sub">支持 Excel（.xlsx/.xls）和 CSV。导入前请先选择目标数据集。</div></div></div><div class="panel"><div class="hint">导入规则：首行作为字段名；与当前数据集字段名称完全相同的列会自动映射。日期字段会用于记录日期。不会自动删除或覆盖已有记录。</div><div class="field" style="margin-top:15px"><label>选择 Excel / CSV 文件</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv"></div><div id="importPreview" style="margin-top:15px"></div><div class="actions"><button id="doImportBtn" disabled>确认导入</button><button class="secondary" onclick="show('records')">返回记录</button></div></div></section>
+<section class="view" id="import"><div class="top"><div><h1>导入历史数据</h1><div class="sub">支持 Excel（.xlsx/.xls）和 CSV。导入前请先选择目标数据集。</div></div></div><div class="panel"><div class="hint">导入规则：首行作为字段名，按字段名称映射。导入前会检测完全重复和疑似重复：完全重复自动跳过；疑似重复会列出差异，供你选择保留云端、采用文件记录或两条都保留。未确认前不会写入数据。</div><div class="field" style="margin-top:15px"><label>选择 Excel / CSV 文件</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv"></div><div id="importPreview" style="margin-top:15px"></div><div class="actions"><button id="doImportBtn" disabled>确认导入</button><button class="secondary" onclick="show('records')">返回记录</button></div></div></section>
 </main></div><div id="mobileMoreMenu" class="mobile-more-menu hidden"><button type="button" data-view="settings">⚙　字段设置</button><button type="button" data-view="datasets">▦　数据集管理</button></div><nav class="mobilebar"><button class="active" data-view="home"><span class="nav-icon">⌂</span><span>总览</span></button><button data-view="entry"><span class="nav-icon">＋</span><span>录入</span></button><button data-view="analysis"><span class="nav-icon">▥</span><span>分析</span></button><button data-view="records"><span class="nav-icon">▤</span><span>记录</span></button><button type="button" id="mobileMoreBtn"><span class="nav-icon">•••</span><span>更多</span></button></nav></div>
 <script>
 const defaults=[{name:'标题',type:'text'},{name:'数值',type:'number'},{name:'日期',type:'date'},{name:'备注',type:'textarea'}];
@@ -414,9 +414,102 @@ function isBodyDataset(){let names=fields.map(f=>f.name);return /人体成分|�
 function drawAnalysis(){let insurance=isInsuranceDataset(),body=!insurance&&isBodyDataset();$('insuranceAnalysis').classList.toggle('hidden',!insurance);$('bodyAnalysis').classList.toggle('hidden',!body);$('genericAnalysis').classList.toggle('hidden',insurance||body);$('analysisTitle').textContent=insurance?'医保报销分析':body?'人体成分分析':'数据分析';$('analysisSubtitle').textContent=insurance?'查看医疗支出、医保统筹、英大补助及个人承担情况。':body?'追踪体重、体脂、肌肉量及身体成分变化。':'仅分析当前数据集中的数字字段。';if(insurance){drawInsuranceAnalysis();return}if(body){drawBodyAnalysis();return}let nums=fields.filter(f=>f.type==='number'),sel=$('chartField'),old=sel.value;sel.innerHTML=nums.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');if(!nums.length){$('analysisBars').innerHTML='<div class="empty">请在字段设置中添加数字类型字段。</div>';$('chartStats').textContent='';return}if(nums.some(f=>f.name===old))sel.value=old;sel.onchange=drawAnalysis;$('chartRange').onchange=drawAnalysis;let name=sel.value,rs=records.filter(r=>r[name]!==''&&r[name]!=null).slice().reverse();if($('chartRange').value!=='all')rs=rs.slice(-30);let vals=rs.map(r=>Number(r[name])).filter(Number.isFinite),max=Math.max(...vals,1),min=vals.length?Math.min(...vals):0;$('analysisBars').innerHTML=rs.map(r=>{let val=Number(r[name]);return `<div class="barcol" title="${esc(r[name])} · ${esc(r.date||'')}"><span class="barlabel">${esc(r[name])}</span><div class="bar" style="height:${Math.max(val/max*230,2)}px"></div><span class="barlabel">${esc(String(r.date||'').slice(5,10))}</span></div>`}).join('')||'<div class="empty">暂无数字记录</div>';let avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;$('chartStats').textContent=vals.length?`记录 ${vals.length} 条 · 平均 ${avg.toFixed(2)} · 最小 ${min} · 最大 ${Math.max(...vals)}`:'暂无统计数据'}
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 function exportCSV(){let csv=[fields.map(f=>csvCell(f.name)).join(','),...records.map(r=>fields.map(f=>csvCell(r[f.name])).join(','))].join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentTemplate?.name||'FlowData')+'.csv';a.click();URL.revokeObjectURL(a.href)}
-// Excel / CSV import: first row is the header; exact field-name mapping is used.
-$('importFile').onchange=async e=>{let file=e.target.files[0];pendingImport=[];$('doImportBtn').disabled=true;$('importPreview').innerHTML='';if(!file)return;if(!window.XLSX){alert('Excel 解析组件加载失败，请刷新页面后重试。');return}try{let buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length){$('importPreview').textContent='文件中没有数据行。';return}let headers=Object.keys(rows[0]),matched=headers.filter(h=>fields.some(f=>f.name===h));if(!matched.length){$('importPreview').innerHTML='<div class="hint">没有找到与当前数据集字段名称完全一致的列。请检查 Excel 第一行的列名，或先在字段设置中创建对应字段。</div>';return}pendingImport=rows.map(row=>{let obj={};fields.forEach(f=>{if(headers.includes(f.name))obj[f.name]=row[f.name]??''});let df=fields.find(f=>f.type==='date'||f.type==='datetime'),rawDate=df?obj[df.name]:'';calculateInsurance(obj);return {user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(rawDate),data:obj,notes:String(obj['备注']||'')}}).filter(x=>Object.values(x.data).some(v=>String(v??'').trim()!==''));$('importPreview').innerHTML=`<div class="hint">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。将导入 ${pendingImport.length} 条记录，不会覆盖现有数据。</div><div class="small" style="margin-top:8px">字段映射：${matched.map(h=>`${esc(h)} → ${esc(h)}`).join('；')}</div>`;$('doImportBtn').disabled=!pendingImport.length}catch(err){$('importPreview').textContent='读取文件失败：'+err.message}};
-$('doImportBtn').onclick=async()=>{if(!pendingImport.length)return;if(!confirm(`确认向“${currentTemplate.name}”导入 ${pendingImport.length} 条记录？`))return;$('doImportBtn').disabled=true;$('doImportBtn').textContent='正在导入…';try{for(let i=0;i<pendingImport.length;i+=100){let {error}=await client.from('data_records').insert(pendingImport.slice(i,i+100));if(error)throw error}alert(`导入完成：${pendingImport.length} 条。`);pendingImport=[];$('importPreview').innerHTML='';$('importFile').value='';await loadCloudData();show('records')}catch(err){alert('导入中断：'+err.message+'。已成功写入的批次不会自动回滚，请刷新记录核对后再继续。')}finally{$('doImportBtn').disabled=!pendingImport.length;$('doImportBtn').textContent='确认导入'}};
+// Excel / CSV import with duplicate detection and per-conflict decisions.
+let importConflicts=[], importExactSkipped=0, importUniqueIndexes=[];
+function importValue(v){return String(v??'').trim().replace(/\\s+/g,' ').toLowerCase()}
+function importDate(obj){const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');return df?normalizeDate(obj[df.name]):''}
+function importSignature(obj){return fields.map(f=>importValue(obj[f.name])).join('\\u001f')}
+function compareImportRecords(incoming,existing){
+ const dateA=importDate(incoming),dateB=String(existing.date||existing.record_date||'').slice(0,10);
+ if(!dateA||dateA!==dateB)return null;
+ let same=0,diff=0,differences=[];
+ fields.forEach(f=>{
+  const a=importValue(incoming[f.name]),b=importValue(existing[f.name]);
+  if(!a&&!b)return;
+  if(a===b){if(a)same++}
+  else {diff++;differences.push({name:f.name,old:existing[f.name]??'',next:incoming[f.name]??''})}
+ });
+ // Same date plus at least two matching non-empty values is a review candidate.
+ return diff>0&&same>=2?{same,diff,differences}:null;
+}
+function renderImportPreview(){
+ const exact=importExactSkipped, unique=importUniqueIndexes.length, conflicts=importConflicts.length;
+ let html=`<div class="hint">检测完成：待新增 <b>${unique}</b> 条；完全重复并自动跳过 <b>${exact}</b> 条；疑似重复待确认 <b>${conflicts}</b> 组。</div>`;
+ if(conflicts){
+  html+='<div class="import-conflict-list">';
+  importConflicts.forEach((c,i)=>{
+   const old=c.existing, fresh=c.item.data;
+   const showFields=fields.filter(f=>importValue(old[f.name])||importValue(fresh[f.name]));
+   html+=`<article class="import-conflict"><div class="import-conflict-title"><b>疑似重复 ${i+1}</b><span class="small">日期：${esc(importDate(fresh)||old.date||'未填写')}</span></div><div class="import-compare"><div><div class="import-side-title">云端已有记录</div>${showFields.map(f=>`<div class="import-value"><span>${esc(f.name)}</span><b>${esc(old[f.name]??'—')}</b></div>`).join('')}</div><div><div class="import-side-title">文件待导入记录</div>${showFields.map(f=>{let changed=c.differences.some(d=>d.name===f.name);return `<div class="import-value ${changed?'is-different':''}"><span>${esc(f.name)}</span><b>${esc(fresh[f.name]??'—')}</b></div>`}).join('')}</div></div><div class="import-diff-note">差异字段：${c.differences.map(d=>esc(d.name)).join('、')}</div><label class="import-decision-label">处理方式</label><select class="import-decision" data-conflict-index="${i}"><option value="keep" ${c.decision==='keep'?'selected':''}>保留云端记录，跳过文件记录</option><option value="import" ${c.decision==='import'?'selected':''}>采用文件记录，替换云端记录</option><option value="both" ${c.decision==='both'?'selected':''}>两条都保留</option></select></article>`;
+  });
+  html+='</div>';
+ }
+ $('importPreview').innerHTML=html;
+ $('doImportBtn').disabled=!(unique||conflicts);
+ $('doImportBtn').textContent=conflicts?'确认处理并导入':'确认导入';
+}
+$('importPreview').onchange=e=>{
+ const el=e.target.closest?.('[data-conflict-index]');
+ if(!el)return;
+ const i=Number(el.dataset.conflictIndex);
+ if(importConflicts[i])importConflicts[i].decision=el.value;
+};
+$('importFile').onchange=async e=>{
+ const file=e.target.files[0];pendingImport=[];importConflicts=[];importExactSkipped=0;importUniqueIndexes=[];
+ $('doImportBtn').disabled=true;$('importPreview').innerHTML='';$('doImportBtn').textContent='确认导入';
+ if(!file)return;
+ if(!window.XLSX){alert('Excel 解析组件加载失败，请刷新页面后重试。');return}
+ try{
+  const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});
+  if(!rows.length){$('importPreview').textContent='文件中没有数据行。';return}
+  const headers=Object.keys(rows[0]),matched=headers.filter(h=>fields.some(f=>f.name===h));
+  if(!matched.length){$('importPreview').innerHTML='<div class="hint">没有找到与当前数据集字段名称完全一致的列。请检查 Excel 第一行的列名，或先在字段设置中创建对应字段。</div>';return}
+  pendingImport=rows.map(row=>{
+   let obj={};fields.forEach(f=>{if(headers.includes(f.name))obj[f.name]=row[f.name]??''});
+   const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime'),rawDate=df?obj[df.name]:'';
+   calculateInsurance(obj);
+   return {user_id:currentUser.id,template_id:currentTemplate.id,record_date:normalizeDate(rawDate),data:obj,notes:String(obj['备注']||'')};
+  }).filter(x=>Object.values(x.data).some(v=>String(v??'').trim()!==''));
+  const seen=new Set();
+  pendingImport.forEach((item,index)=>{
+   const sig=importSignature(item.data);
+   if(seen.has(sig)){importExactSkipped++;return}
+   seen.add(sig);
+   const exact=records.some(r=>importSignature(r)===sig);
+   if(exact){importExactSkipped++;return}
+   const candidates=records.map(r=>({record:r,comparison:compareImportRecords(item.data,r)})).filter(x=>x.comparison).sort((a,b)=>b.comparison.same-a.comparison.same);
+   if(candidates.length){const best=candidates[0];importConflicts.push({index,item,existing:best.record,differences:best.comparison.differences,decision:'keep'});}
+   else importUniqueIndexes.push(index);
+  });
+  $('importPreview').insertAdjacentHTML('afterbegin',`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`);
+  renderImportPreview();
+ }catch(err){$('importPreview').textContent='读取文件失败：'+err.message}
+};
+$('doImportBtn').onclick=async()=>{
+ if(!pendingImport.length)return;
+ const insertItems=importUniqueIndexes.map(i=>pendingImport[i]);
+ const replaceItems=importConflicts.filter(c=>c.decision==='import');
+ const bothItems=importConflicts.filter(c=>c.decision==='both').map(c=>c.item);
+ const insertCount=insertItems.length+bothItems.length;
+ const updateCount=replaceItems.length;
+ if(!confirm(`确认处理并导入？\\n新增 ${insertCount} 条；替换云端记录 ${updateCount} 条；保留云端并跳过 ${importConflicts.filter(c=>c.decision==='keep').length} 条；完全重复跳过 ${importExactSkipped} 条。`))return;
+ $('doImportBtn').disabled=true;$('doImportBtn').textContent='正在处理…';
+ try{
+  for(let i=0;i<insertCount;i+=100){
+   const batch=[...insertItems,...bothItems].slice(i,i+100);
+   const {error}=await client.from('data_records').insert(batch);
+   if(error)throw error;
+  }
+  for(const c of replaceItems){
+   const payload={user_id:currentUser.id,template_id:currentTemplate.id,record_date:c.item.record_date,data:c.item.data,notes:c.item.notes};
+   const {error}=await client.from('data_records').update(payload).eq('id',c.existing.id).eq('user_id',currentUser.id).eq('template_id',currentTemplate.id);
+   if(error)throw error;
+  }
+  alert(`处理完成：新增 ${insertCount} 条，替换 ${updateCount} 条，跳过 ${importExactSkipped+importConflicts.filter(c=>c.decision==='keep').length} 条。`);
+  pendingImport=[];importConflicts=[];importUniqueIndexes=[];importExactSkipped=0;$('importPreview').innerHTML='';$('importFile').value='';await loadCloudData();show('records');
+ }catch(err){alert('导入/去重处理中断：'+err.message+'。已成功写入或更新的记录不会自动回滚，请刷新记录核对后再继续。')}
+ finally{$('doImportBtn').disabled=!pendingImport.length;$('doImportBtn').textContent='确认导入'}
+};
 const importBtn=document.createElement('button');importBtn.className='secondary';importBtn.textContent='导入 Excel / CSV';importBtn.onclick=()=>show('import');document.querySelector('#records .toolbar').appendChild(importBtn);
 boot();
 </script></body></html>
