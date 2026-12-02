@@ -417,7 +417,7 @@ function exportCSV(){let csv=[fields.map(f=>csvCell(f.name)).join(','),...record
 // Excel / CSV import with duplicate detection and per-conflict decisions.
 let importConflicts=[], importExactSkipped=0, importUniqueIndexes=[];
 function importValue(v){return String(v??'').trim().replace(/\\s+/g,' ').toLowerCase()}
-function importDate(obj){const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');return df?normalizeDate(obj[df.name]):''}
+function importDate(obj){const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');if(!df||!String(obj[df.name]??'').trim())return '';return normalizeDate(obj[df.name])}
 function importSignature(obj){return fields.map(f=>importValue(obj[f.name])).join('\\u001f')}
 function compareImportRecords(incoming,existing){
  const dateA=importDate(incoming),dateB=String(existing.date||existing.record_date||'').slice(0,10);
@@ -444,7 +444,7 @@ function renderImportPreview(){
   });
   html+='</div>';
  }
- $('importPreview').innerHTML=html;
+ $('importPreview').innerHTML=(window.importMatchedSummary||'')+html;
  $('doImportBtn').disabled=!(unique||conflicts);
  $('doImportBtn').textContent=conflicts?'确认处理并导入':'确认导入';
 }
@@ -481,7 +481,7 @@ $('importFile').onchange=async e=>{
    if(candidates.length){const best=candidates[0];importConflicts.push({index,item,existing:best.record,differences:best.comparison.differences,decision:'keep'});}
    else importUniqueIndexes.push(index);
   });
-  $('importPreview').insertAdjacentHTML('afterbegin',`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`);
+  window.importMatchedSummary=`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`;
   renderImportPreview();
  }catch(err){$('importPreview').textContent='读取文件失败：'+err.message}
 };
