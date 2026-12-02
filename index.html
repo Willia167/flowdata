@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#315ee8"><title>FlowData · 个人数据工作台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#315ee8"><title>FlowData · 个人数据工作台</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -107,6 +107,44 @@ td,th{border-color:var(--line)}
   .ins-metric .v{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Mobile viewport and persistent bottom navigation refinement */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+@media(max-width:850px){
+  body{padding-bottom:0!important}
+  .shell,main{min-width:0;width:100%;max-width:100%}
+  main{box-sizing:border-box;overflow-x:clip}
+  #home{width:100%;min-width:0}
+  #home .cards,#home .layout{width:100%;min-width:0}
+  #home .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #home .layout{grid-template-columns:minmax(0,1fr)}
+  #home .card,#home .panel{min-width:0}
+  .mobilebar{
+    display:grid!important;
+    position:fixed!important;
+    inset-inline:0!important;
+    bottom:0!important;
+    top:auto!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    z-index:2147483000!important;
+    transform:translate3d(0,0,0)!important;
+    margin:0!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+    background:var(--nav-bg)!important;
+    border-top:1px solid var(--line)!important;
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;
+    box-shadow:0 -5px 22px rgba(0,0,0,.06)!important;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .mobilebar button{min-height:48px!important;touch-action:manipulation}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
 
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
