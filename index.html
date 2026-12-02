@@ -188,7 +188,148 @@ body{width:100%;max-width:100%;overflow-x:hidden}
  .dataset-menu summary{width:36px;height:36px}
 }
 
-.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);color:var(--ink)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}</style></head><body>
+.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);color:var(--ink)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}
+/* FlowData visual refinement — quiet surfaces, clearer hierarchy */
+:root{
+ --bg:#f6f7f9;
+ --panel:#ffffff;
+ --line:#e9ebef;
+ --muted:#858b96;
+ --ink:#20242b;
+ --accent:#087cff;
+ --soft:#edf5ff;
+ --control:#fff;
+ --shadow:0 1px 2px rgba(20,30,50,.025);
+ --nav-bg:rgba(255,255,255,.88)
+}
+:root[data-theme="dark"]{
+ --bg:#111214;
+ --panel:#1b1c1f;
+ --line:#303238;
+ --muted:#969ba5;
+ --ink:#f2f3f5;
+ --accent:#2994ff;
+ --soft:#172b40;
+ --control:#24262a;
+ --shadow:0 1px 2px rgba(0,0,0,.12);
+ --nav-bg:rgba(27,28,31,.9)
+}
+body{background:var(--bg);letter-spacing:-.018em}
+main{max-width:1440px;padding:34px clamp(22px,4vw,58px)}
+.top{margin-bottom:26px;gap:18px}
+.top h1{font-size:clamp(24px,2.1vw,30px);font-weight:680;letter-spacing:-1.05px}
+.sub{font-size:13px;line-height:1.65}
+.side{border-right:1px solid var(--line)}
+.logo{font-size:23px;letter-spacing:-1px;margin-bottom:30px}
+.nav button{margin:4px 0;padding:11px 14px;font-size:14px;font-weight:550;transition:background .18s,color .18s}
+.nav button.active{background:var(--soft);color:var(--accent);font-weight:650;box-shadow:none}
+.nav button:hover{background:color-mix(in srgb,var(--soft) 72%,transparent);color:var(--accent)}
+.userline{margin-top:auto}
+.datasetbar{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0 0 15px;margin-bottom:28px}
+.datasetbar select{border:1px solid transparent;background:color-mix(in srgb,var(--panel) 78%,var(--bg));border-radius:10px}
+#themeToggle{background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+#themeToggle:hover{background:var(--soft);color:var(--accent)}
+/* Dashboard metrics become typography, not separate tiles */
+.cards{gap:0;margin:0 0 34px;align-items:stretch}
+.cards .card{background:transparent;border:0;border-radius:0;box-shadow:none;padding:8px 24px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:center}
+.cards .card:first-child{padding-left:0}
+.cards .card:not(:last-child){border-right:1px solid var(--line)}
+.cards .label,.label{font-size:12px;letter-spacing:.015em}
+.metric{font-size:36px;line-height:1.12;font-weight:680;letter-spacing:-1.7px;margin-top:9px}
+.layout{gap:44px;align-items:start}
+.panel{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;min-width:0}
+.panel h2{font-size:15px;font-weight:650;letter-spacing:-.25px;margin:0 0 18px}
+#home .layout>.panel{padding-top:22px;border-top:1px solid var(--line)}
+#home .bars{border-bottom-color:var(--line);padding-top:16px}
+#home .bar{border-radius:5px 5px 1px 1px}
+#home .barcol{gap:8px}
+#home .small{margin-top:12px}
+/* One quiet surface for forms and data tools */
+#entry>.panel,#records>.panel,#settings>.panel,#datasets>.panel,#import>.panel{background:transparent;border:0;box-shadow:none;padding:0}
+#recordForm{max-width:920px}
+.formgrid{column-gap:22px;row-gap:19px}
+.field{gap:8px}
+.field label{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select,.ins-filter select,.body-date-filter input{
+ border:1px solid var(--line);border-radius:10px;min-height:43px;padding:10px 12px;background:var(--control)
+}
+.field textarea{min-height:100px}
+.actions{gap:10px;margin-top:24px}
+button{border-radius:10px;box-shadow:none;font-weight:600;padding:10px 16px}
+button:hover{box-shadow:none;transform:translateY(-1px)}
+button.secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.secondary:hover{background:var(--soft);border-color:transparent;color:var(--accent)}
+button.danger{background:transparent;border:1px solid color-mix(in srgb,#d94b4b 24%,var(--line));color:#d94b4b}
+.toolbar{gap:8px;margin-bottom:16px}
+.toolbar input{flex:1;min-width:180px}
+.tablewrap{border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;min-width:600px}
+th{background:transparent;text-transform:none;font-size:11px;font-weight:650;letter-spacing:.035em;padding:13px 12px;border-bottom:1px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid var(--line);font-size:13px}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--soft) 48%,transparent)}
+.empty{padding:38px 18px}
+.fieldrow{padding:13px 0;border-bottom:1px solid var(--line)}
+/* Health and insurance metrics: open layout with restrained separators */
+.body-metrics,.ins-metrics{gap:0;margin:0 0 30px}
+.body-metric,.ins-metric{background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 20px;min-width:0}
+.body-metric:first-child,.ins-metric:first-child{padding-left:0}
+.body-metric:not(:last-child),.ins-metric:not(:last-child){border-right:1px solid var(--line)}
+.body-metric .body-value,.ins-metric .v{font-size:30px;font-weight:680;letter-spacing:-1.25px;margin:9px 0 5px}
+.body-grid,.ins-grid{gap:38px;margin-top:28px}
+.body-grid>.panel,.ins-grid>.panel{padding-top:20px;border-top:1px solid var(--line)}
+.body-table-panel{border-top:1px solid var(--line)!important}
+.body-filter{padding:0 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.body-filter .toolbar{margin:0}
+.body-changes .body-change{padding:15px 0}
+.ins-track{border-radius:4px}
+.progress{border-radius:4px}
+.hint{background:color-mix(in srgb,var(--soft) 72%,var(--panel));border-radius:10px;padding:12px 14px}
+.status{border-radius:7px;padding:5px 9px}
+.import-conflict{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:12px}
+.import-compare>div{background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:0;border-radius:9px}
+.import-value{border-top-color:var(--line)}
+.import-value.is-different{border-radius:5px}
+.dataset-item{padding:17px 0}
+.dataset-menu summary{border:0;background:transparent}
+.dataset-menu-pop{box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.config{background:var(--panel);border:0;box-shadow:none;border-radius:18px}
+.mobilebar{box-shadow:0 -1px 0 var(--line)!important}
+@media(max-width:850px){
+ main{padding:18px 18px calc(112px + env(safe-area-inset-bottom))}
+ .datasetbar{padding-bottom:13px;margin-bottom:22px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px;margin-bottom:26px}
+ .cards .card{min-height:82px;padding:5px 14px}
+ .cards .card:first-child{padding-left:0}
+ .cards .card:nth-child(2){border-right:0}
+ .cards .card:nth-child(3){border-top:1px solid var(--line);padding-top:16px}
+ .metric{font-size:31px}
+ .layout{gap:26px}
+ #home .layout>.panel{padding-top:19px}
+ .body-metrics,.ins-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px;margin-bottom:22px}
+ .body-metric,.ins-metric{padding:10px 14px}
+ .body-metric:first-child,.ins-metric:first-child{padding-left:0}
+ .body-metric:nth-child(2),.ins-metric:nth-child(2){border-right:0}
+ .body-metric:nth-child(3),.ins-metric:nth-child(3){border-top:1px solid var(--line);padding-top:17px}
+ .body-metric .body-value,.ins-metric .v{font-size:25px}
+ .body-grid,.ins-grid{gap:25px;margin-top:22px}
+ .body-grid>.panel,.ins-grid>.panel{padding-top:18px}
+ #entry>.panel,#records>.panel,#settings>.panel,#datasets>.panel,#import>.panel{padding:0}
+}
+@media(max-width:480px){
+ main{padding:15px 15px calc(108px + env(safe-area-inset-bottom))}
+ .top{margin-bottom:20px}
+ .top h1{font-size:23px}
+ .cards .card{padding-right:10px}
+ .metric{font-size:29px}
+ .panel h2{margin-bottom:14px}
+ .body-metric,.ins-metric{padding-left:10px;padding-right:10px}
+ .body-metric .body-value,.ins-metric .v{font-size:23px}
+ .toolbar input{min-width:100%;flex-basis:100%}
+ .tablewrap{margin-inline:-3px}
+}
+
+</style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
 <div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
