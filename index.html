@@ -149,134 +149,52 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Compact shared dataset toolbar and top-right appearance control */
 .datasetbar{
-  display:grid;
-  grid-template-columns:auto minmax(180px,1fr) auto auto minmax(100px,auto) auto;
-  gap:9px;
-  align-items:center;
-  background:transparent;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-  padding:0 0 13px;
-  margin:0 0 15px;
-  border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:auto minmax(180px,1fr) minmax(100px,auto) 40px;
+  gap:9px;align-items:center;background:transparent;border:0;border-radius:0;
+  box-shadow:none;padding:0 0 13px;margin:0 0 15px;border-bottom:1px solid var(--line);
 }
 .datasetbar b{font-size:12px;font-weight:650;color:var(--muted)}
-.datasetbar select{
-  min-width:0;
-  max-width:360px;
-  padding:9px 34px 9px 11px;
-  border-radius:10px;
-  background:var(--control);
-  color:var(--ink);
-}
-#newDatasetBtn,#renameDatasetBtn{
-  padding:8px 11px;
-  min-height:38px;
-  font-size:13px;
-  border-radius:10px;
-  box-shadow:none;
-}
+.datasetbar select{min-width:0;max-width:360px;padding:9px 34px 9px 11px;border-radius:10px;background:var(--control);color:var(--ink)}
 #datasetMeta{font-size:11px;white-space:nowrap;color:var(--muted)}
-#themeToggle{
-  justify-self:end;
-  grid-column:6;
-  grid-row:1;
-  width:40px;
-  height:38px;
-  min-height:38px;
-  padding:0;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  border-radius:11px;
-  font-size:0;
-}
+#themeToggle{justify-self:end;grid-column:4;grid-row:1;width:40px;height:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;font-size:0}
 #themeToggle::before{content:"☾";font-size:18px;line-height:1}
 :root[data-theme="dark"] #themeToggle::before{content:"☀"}
 @media(max-width:850px){
-  .datasetbar{
-    grid-template-columns:minmax(0,1fr) 42px;
-    gap:8px;
-    padding:0 0 11px;
-    margin:0 0 14px;
-    border-radius:0;
-  }
-  .datasetbar b{display:none}
-  .datasetbar select{
-    grid-column:1;
-    grid-row:1;
-    width:100%;
-    max-width:none;
-    min-height:40px;
-    font-size:14px;
-    padding:8px 32px 8px 11px;
-  }
-  #themeToggle{
-    grid-column:2;
-    grid-row:1;
-    justify-self:end;
-    width:40px;
-    height:40px;
-    min-height:40px;
-  }
-  #newDatasetBtn{grid-column:1;grid-row:2;justify-self:start}
-  #renameDatasetBtn{grid-column:2;grid-row:2;justify-self:end}
-  #datasetMeta{grid-column:1/-1;grid-row:3}
+ .datasetbar{grid-template-columns:minmax(0,1fr) 40px;gap:8px;padding:0 0 11px;margin:0 0 14px}
+ .datasetbar b{display:none}
+ .datasetbar select{grid-column:1;grid-row:1;width:100%;max-width:none;min-height:42px;font-size:14px;padding:8px 32px 8px 11px}
+ #themeToggle{grid-column:2;grid-row:1;justify-self:end;width:40px;height:40px;min-height:40px}
+ #datasetMeta{display:none}
 }
-
-
-/* Fix mobile dataset toolbar layout */
-@media(max-width:850px){
-  .datasetbar{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr) auto auto!important;
-    grid-template-rows:auto auto!important;
-    align-items:center!important;
-    gap:8px!important;
-    padding:0 0 11px!important;
-    margin:0 0 14px!important;
-    background:transparent!important;
-    border:0!important;
-    border-bottom:1px solid var(--line)!important;
-    border-radius:0!important;
-    box-shadow:none!important;
-  }
-  .datasetbar b{display:none!important}
-  .datasetbar select{
-    grid-column:1!important;grid-row:1!important;
-    width:100%!important;min-width:0!important;max-width:none!important;
-    min-height:42px!important;font-size:14px!important;
-  }
-  #themeToggle{
-    grid-column:2!important;grid-row:1!important;
-    justify-self:end!important;align-self:center!important;
-    width:40px!important;height:40px!important;min-height:40px!important;
-  }
-  #newDatasetBtn{
-    grid-column:1!important;grid-row:2!important;
-    justify-self:start!important;align-self:center!important;
-    width:auto!important;min-width:max-content!important;
-    display:inline-flex!important;writing-mode:horizontal-tb!important;
-    white-space:nowrap!important;
-  }
-  #renameDatasetBtn{
-    grid-column:2!important;grid-row:2!important;
-    justify-self:start!important;align-self:center!important;
-    width:auto!important;min-width:max-content!important;
-    display:inline-flex!important;writing-mode:horizontal-tb!important;
-    white-space:nowrap!important;
-  }
-  #datasetMeta{grid-column:3!important;grid-row:2!important;justify-self:end!important;white-space:nowrap!important}
+.dataset-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
+.dataset-item:last-child{border-bottom:0}
+.dataset-item-main{min-width:0;flex:1}
+.dataset-item-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.dataset-item-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.dataset-item-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dataset-open{padding:8px 13px;font-size:13px;border-radius:10px}
+.dataset-menu{position:relative}
+.dataset-menu summary{list-style:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--control);color:var(--ink);font-size:21px;line-height:1;cursor:pointer;user-select:none}
+.dataset-menu summary::-webkit-details-marker{display:none}
+.dataset-menu[open] summary{background:var(--soft);color:var(--accent)}
+.dataset-menu-pop{position:absolute;right:0;top:calc(100% + 7px);z-index:20;min-width:156px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.dataset-menu-pop button{display:block;width:100%;text-align:left;padding:10px 11px;border-radius:9px;background:transparent;color:var(--ink);box-shadow:none;font-size:13px;font-weight:550;transform:none}
+.dataset-menu-pop button:hover{background:var(--soft);color:var(--accent)}
+.dataset-menu-pop button.danger{color:#c33;background:transparent}
+@media(max-width:520px){
+ .dataset-item{align-items:center;gap:8px;padding:13px 0}
+ .dataset-item-actions{gap:6px}
+ .dataset-open{padding:8px 10px}
+ .dataset-menu summary{width:36px;height:36px}
 }
 
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
 <div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
-<div class="datasetbar"><b>当前数据集</b><select id="datasetSelect"></select><button id="newDatasetBtn">＋ 新建数据集</button><button class="secondary" id="renameDatasetBtn">重命名</button><span class="small" id="datasetMeta"></span><button type="button" id="themeToggle" class="secondary" aria-label="切换外观">☾ 深色</button></div>
+<div class="datasetbar"><b>当前数据集</b><select id="datasetSelect" aria-label="切换当前数据集"></select><span class="small" id="datasetMeta"></span><button type="button" id="themeToggle" class="secondary" aria-label="切换外观">☾ 深色</button></div>
 <section class="view active" id="home"><div class="top"><div><h1 id="homeTitle">个人数据工作台</h1><div class="sub">独立管理不同主题的数据，跨设备云端同步。</div></div><div><span class="status ok" id="syncStatus">云端已连接</span> <button onclick="show('entry')">＋ 新建记录</button></div></div><div class="cards"><div class="card"><div class="label">当前数据集记录</div><div class="metric" id="total">0</div></div><div class="card"><div class="label">最近 7 天</div><div class="metric" id="week">0</div></div><div class="card"><div class="label">字段数量</div><div class="metric" id="fieldsCount">0</div></div></div><div class="layout"><div class="panel"><h2>最近记录趋势</h2><div class="bars" id="homeBars"></div><div class="small">按记录频次展示最近 14 天</div></div><div class="panel"><h2>最近记录</h2><div id="recent"></div></div></div></section>
-<section class="view" id="entry"><div class="top"><div><h1 id="entryTitle">新建记录</h1><div class="sub">记录只会保存到当前选中的数据集。</div></div></div><div class="panel"><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions"><button type="submit" id="saveBtn">保存记录</button><button type="reset" class="secondary">清空</button><button type="button" class="secondary" onclick="editing=null;show('records')">取消</button></div></form></div></section>
+<section class="view" id="entry"><div class="top"><div><h1 id="entryTitle">新建记录</h1><div class="sub">记录只会保存到当前选中的数据集。</div></div><button type="button" id="newDatasetFromEntry">＋ 新建数据集</button></div><div class="panel"><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions"><button type="submit" id="saveBtn">保存记录</button><button type="reset" class="secondary">清空</button><button type="button" class="secondary" onclick="editing=null;show('records')">取消</button></div></form></div></section>
 <section class="view" id="analysis"><div class="top"><div><h1 id="analysisTitle">数据分析</h1><div class="sub" id="analysisSubtitle">分析当前数据集中的数据变化。</div></div></div><div id="insuranceAnalysis" class="hidden"><div class="panel"><div class="ins-filter"><b>统计周期</b><select id="insuranceYear"></select><select id="insuranceMonth"><option value="all">全部月份</option><option value="01">1月</option><option value="02">2月</option><option value="03">3月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><span class="small" id="insuranceCount"></span></div></div><div class="ins-metrics"><div class="ins-metric"><div class="label">医疗总费用</div><div class="v" id="insTotal">¥0.00</div></div><div class="ins-metric"><div class="label">统筹基金支付</div><div class="v" id="insFund">¥0.00</div></div><div class="ins-metric"><div class="label">英大补助金额</div><div class="v" id="insSubsidy">¥0.00</div></div><div class="ins-metric"><div class="label">最终个人支付</div><div class="v" id="insSelf">¥0.00</div></div></div><div class="ins-grid"><div class="panel"><h2>月度费用趋势</h2><div id="insuranceMonthly"></div><div class="ins-legend"><span><i style="background:#315ee8"></i>统筹基金</span><span><i style="background:#20a36b"></i>英大补助</span><span><i style="background:#f0a43a"></i>最终个人支付</span></div></div><div class="panel"><h2>费用承担结构</h2><div id="insuranceStructure"></div><div class="small" id="insuranceRates" style="margin-top:12px"></div></div></div><div class="ins-grid"><div class="panel"><h2>医院费用排行</h2><div class="tablewrap"><table class="ins-table"><thead><tr><th>医院</th><th>就诊次数</th><th>医疗总费用</th><th>最终自付</th></tr></thead><tbody id="insuranceHospitals"></tbody></table></div></div><div class="panel"><h2>医保外费用分析</h2><div id="insuranceOutside"></div></div></div></div><div id="bodyAnalysis" class="hidden">
 <div class="body-filter panel"><div><b>身体数据概览</b><div class="small">按记录时间追踪身体成分变化</div></div><div class="body-controls"><div class="body-date-filter"><span class="small">自定义日期</span><label>开始 <input id="bodyStartDate" type="date" aria-label="开始日期"></label><label>结束 <input id="bodyEndDate" type="date" aria-label="结束日期"></label></div><div class="toolbar"><select id="bodyRange" aria-label="快捷记录筛选"><option value="all">全部记录</option><option value="30">近 30 条</option><option value="10">近 10 条</option></select><select id="bodyMetric" aria-label="查看指标"><option value="体重(KG)">体重</option><option value="体脂(%)">体脂率</option><option value="肌肉(KG)">肌肉量</option><option value="BMI">BMI</option><option value="内脏脂肪">内脏脂肪</option><option value="皮下脂肪(%)">皮下脂肪</option></select></div></div></div>
 <div class="body-metrics" id="bodyMetrics"></div>
@@ -306,7 +224,29 @@ async function enterApp(){setScreen('app');$('userEmail').textContent=currentUse
 function getDefaultDatasetId(){return currentUser?.user_metadata?.flowdata_default_template_id||templates.find(t=>t.name==='人体成分分析')?.id||templates[0]?.id||''}
 async function loadTemplates(){let {data,error}=await client.from('record_templates').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:true});if(error)throw error;templates=data||[];if(!templates.length){let {data:d,error:e}=await client.from('record_templates').insert({user_id:currentUser.id,name:'默认记录模板',description:'FlowData 默认模板',fields:defaults}).select().single();if(e)throw e;templates=[d]}let preferred=getDefaultDatasetId();currentTemplate=templates.find(t=>t.id===preferred)||templates.find(t=>t.id===currentTemplate?.id)||templates[0];applyTemplate();drawDatasetControls()}
 function applyTemplate(){fields=Array.isArray(currentTemplate?.fields)?currentTemplate.fields:[];if(!fields.length)fields=defaults.map(x=>({...x}));}
-function drawDatasetControls(){let defaultId=getDefaultDatasetId();$('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');$('datasetSelect').value=currentTemplate?.id||'';$('datasetMeta').textContent=`${templates.length} 个数据集`;$('datasetList').innerHTML=templates.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><div><b>${esc(t.name)}</b>${t.id===defaultId?' <span class="pill">默认</span>':''}<div class="small">${(t.fields||[]).length} 个字段</div></div><div><button class="secondary" onclick="switchDataset('${t.id}')">打开</button> <button class="secondary" onclick="setDefaultDataset('${t.id}')">设为默认</button> <button class="danger" onclick="deleteDataset('${t.id}')">删除</button></div></div>`).join('')}
+function drawDatasetControls(){
+ let defaultId=getDefaultDatasetId();
+ $('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');
+ $('datasetSelect').value=currentTemplate?.id||'';
+ $('datasetMeta').textContent=`${templates.length} 个数据集`;
+ $('datasetList').innerHTML=templates.map(t=>`<div class="dataset-item">
+  <div class="dataset-item-main">
+   <div class="dataset-item-name">${esc(t.name)}${t.id===defaultId?' <span class="pill">默认</span>':''}${t.id===currentTemplate?.id?' <span class="small">正在使用</span>':''}</div>
+   <div class="dataset-item-meta">${(t.fields||[]).length} 个字段 · ${t.id===currentTemplate?.id?'当前数据集':'独立记录与分析'}</div>
+  </div>
+  <div class="dataset-item-actions">
+   <button type="button" class="secondary dataset-open" onclick="switchDataset('${t.id}')">${t.id===currentTemplate?.id?'当前使用':'打开'}</button>
+   <details class="dataset-menu">
+    <summary aria-label="更多数据集操作" title="更多操作">⋯</summary>
+    <div class="dataset-menu-pop">
+     <button type="button" onclick="setDefaultDataset('${t.id}');this.closest('details').open=false">${t.id===defaultId?'已是默认数据集':'设为默认'}</button>
+     <button type="button" onclick="renameDataset('${t.id}');this.closest('details').open=false">重命名</button>
+     <button type="button" class="danger" onclick="deleteDataset('${t.id}');this.closest('details').open=false">删除数据集</button>
+    </div>
+   </details>
+  </div>
+ </div>`).join('')||'<div class="empty">还没有数据集。</div>';
+}
 async function setDefaultDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;let {data,error}=await client.auth.updateUser({data:{flowdata_default_template_id:id}});if(error){alert('设置默认数据集失败：'+error.message);return}currentUser=data.user;drawDatasetControls();alert(`已将“${t.name}”设为默认数据集。以后在手机和电脑登录时都会优先打开它。`)}
 $('datasetSelect').onchange=()=>switchDataset($('datasetSelect').value);
 async function switchDataset(id){
@@ -346,9 +286,34 @@ async function switchDataset(id){
   alert('切换数据集失败：'+(e?.message||e));
  }
 }
-async function createDataset(){let name=prompt('请输入新数据集名称，例如：人体成分分析');if(!name||!name.trim())return;name=name.trim();if(templates.some(t=>t.name===name)){alert('已有同名数据集，请换一个名称');return}let raw=prompt('请输入字段名称，使用英文逗号或中文逗号分隔。也可以留空后在字段设置中添加。','日期,体重,备注');let names=(raw||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean);let fs=names.map(n=>({name:n,type:/时间|时刻/.test(n)?'datetime':/日期/.test(n)?'date':/(体重|BMI|费用|支付|基金|医保内|医保外（英大）|医保外（闽政通）|金额|补助|基数|比例|率|量|时长|次数|面积|年龄|得分|代谢|体脂|水分|肌肉|骨量|内脏|蛋白质|控制体重|去脂体重|肥胖度)/i.test(n)?'number':'text'}));let {data,error}=await client.from('record_templates').insert({user_id:currentUser.id,name,description:'自定义数据集',fields:fs}).select().single();if(error){alert('创建失败：'+error.message);return}templates.push(data);currentTemplate=data;applyTemplate();await loadCloudData();drawDatasetControls();show('settings')}
-$('newDatasetBtn').onclick=createDataset;$('newDatasetBtn2').onclick=createDataset;
-$('renameDatasetBtn').onclick=async()=>{if(!currentTemplate)return;let name=prompt('修改数据集名称',currentTemplate.name);if(!name||!name.trim())return;let {data,error}=await client.from('record_templates').update({name:name.trim(),updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error){alert('修改失败：'+error.message);return}currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()};
+async function createDataset(fromView='entry'){
+ let name=prompt('请输入新数据集名称，例如：人体成分分析');
+ if(!name||!name.trim())return;
+ name=name.trim();
+ if(templates.some(t=>t.name===name)){alert('已有同名数据集，请换一个名称');return}
+ let raw=prompt('请输入字段名称，使用英文逗号或中文逗号分隔。也可以留空后在字段设置中添加。','日期,体重,备注');
+ let names=(raw||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+ let fs=names.map(n=>({name:n,type:/时间|时刻/.test(n)?'datetime':/日期/.test(n)?'date':/(体重|BMI|费用|支付|基金|医保内|医保外（英大）|医保外（闽政通）|金额|补助|基数|比例|率|量|时长|次数|面积|年龄|得分|代谢|体脂|水分|肌肉|骨量|内脏|蛋白质|控制体重|去脂体重|肥胖度)/i.test(n)?'number':'text'}));
+ let {data,error}=await client.from('record_templates').insert({user_id:currentUser.id,name,description:'自定义数据集',fields:fs}).select().single();
+ if(error){alert('创建失败：'+error.message);return}
+ templates.push(data);currentTemplate=data;applyTemplate();
+ try{await loadCloudData()}catch(e){alert('数据集已创建，但加载记录失败：'+e.message)}
+ drawDatasetControls();show(fromView==='datasets'?'datasets':'entry');
+}
+$('newDatasetBtn2').onclick=()=>createDataset('datasets');
+$('newDatasetFromEntry').onclick=()=>createDataset('entry');
+async function renameDataset(id){
+ let t=templates.find(x=>x.id===id);if(!t)return;
+ let name=prompt('修改数据集名称',t.name);
+ if(!name||!name.trim())return;
+ name=name.trim();
+ if(templates.some(x=>x.id!==id&&x.name===name)){alert('已有同名数据集，请换一个名称');return}
+ let {data,error}=await client.from('record_templates').update({name,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser.id).select().single();
+ if(error){alert('修改失败：'+error.message);return}
+ templates=templates.map(x=>x.id===id?data:x);
+ if(currentTemplate?.id===id)currentTemplate=data;
+ drawDatasetControls();drawHome();
+}
 async function deleteDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;if(templates.length===1){alert('至少保留一个数据集。');return}let {count,error}=await client.from('data_records').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('template_id',id);if(error){alert('检查记录失败：'+error.message);return}if(count>0){alert(`该数据集还有 ${count} 条记录。为保护数据，目前不能删除。请先导出并清理记录。`);return}if(!confirm(`确定删除空数据集“${t.name}”吗？`))return;let {error:e}=await client.from('record_templates').delete().eq('id',id).eq('user_id',currentUser.id);if(e){alert('删除失败：'+e.message);return}templates=templates.filter(x=>x.id!==id);currentTemplate=templates[0];applyTemplate();await loadCloudData();drawDatasetControls()}
 async function saveTemplate(){let {data,error}=await client.from('record_templates').update({name:currentTemplate.name,fields,updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error)throw error;currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()}
 function renderDatasetViews(){
