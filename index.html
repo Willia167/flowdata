@@ -225,6 +225,51 @@ body{width:100%;max-width:100%;overflow-x:hidden}
   #datasetMeta{grid-column:1/-1;grid-row:3}
 }
 
+
+/* Fix mobile dataset toolbar layout */
+@media(max-width:850px){
+  .datasetbar{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto auto!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    gap:8px!important;
+    padding:0 0 11px!important;
+    margin:0 0 14px!important;
+    background:transparent!important;
+    border:0!important;
+    border-bottom:1px solid var(--line)!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  .datasetbar b{display:none!important}
+  .datasetbar select{
+    grid-column:1!important;grid-row:1!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    min-height:42px!important;font-size:14px!important;
+  }
+  #themeToggle{
+    grid-column:2!important;grid-row:1!important;
+    justify-self:end!important;align-self:center!important;
+    width:40px!important;height:40px!important;min-height:40px!important;
+  }
+  #newDatasetBtn{
+    grid-column:1!important;grid-row:2!important;
+    justify-self:start!important;align-self:center!important;
+    width:auto!important;min-width:max-content!important;
+    display:inline-flex!important;writing-mode:horizontal-tb!important;
+    white-space:nowrap!important;
+  }
+  #renameDatasetBtn{
+    grid-column:2!important;grid-row:2!important;
+    justify-self:start!important;align-self:center!important;
+    width:auto!important;min-width:max-content!important;
+    display:inline-flex!important;writing-mode:horizontal-tb!important;
+    white-space:nowrap!important;
+  }
+  #datasetMeta{grid-column:3!important;grid-row:2!important;justify-self:end!important;white-space:nowrap!important}
+}
+
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
@@ -410,13 +455,3 @@ $('doImportBtn').onclick=async()=>{if(!pendingImport.length)return;if(!confirm(`
 const importBtn=document.createElement('button');importBtn.className='secondary';importBtn.textContent='导入 Excel / CSV';importBtn.onclick=()=>show('import');document.querySelector('#records .toolbar').appendChild(importBtn);
 boot();
 </script></body></html>
-
-
-/* Keep record actions visible while horizontally browsing wide datasets */
-#records .tablewrap{position:relative;max-width:100%}
-#records table{border-collapse:separate;border-spacing:0}
-#records .record-actions-head,#records .record-actions{position:sticky;left:0;z-index:2;background:var(--panel);min-width:112px;width:112px;box-shadow:1px 0 0 var(--line),7px 0 12px -10px rgba(20,30,50,.45)}
-#records .record-actions-head{z-index:4}
-#records .record-actions{display:flex;gap:5px;align-items:center;padding:8px 7px}
-#records .record-actions button{padding:7px 9px;border-radius:8px;font-size:12px;white-space:nowrap}
-@media(max-width:600px){#records .record-actions-head,#records .record-actions{min-width:104px;width:104px}#records .record-actions{gap:4px;padding:7px 5px}#records .record-actions button{padding:7px 8px;font-size:12px}}
