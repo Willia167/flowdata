@@ -146,6 +146,85 @@ body{width:100%;max-width:100%;overflow-x:hidden}
   main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
 }
 
+
+/* Compact shared dataset toolbar and top-right appearance control */
+.datasetbar{
+  display:grid;
+  grid-template-columns:auto minmax(180px,1fr) auto auto minmax(100px,auto) auto;
+  gap:9px;
+  align-items:center;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding:0 0 13px;
+  margin:0 0 15px;
+  border-bottom:1px solid var(--line);
+}
+.datasetbar b{font-size:12px;font-weight:650;color:var(--muted)}
+.datasetbar select{
+  min-width:0;
+  max-width:360px;
+  padding:9px 34px 9px 11px;
+  border-radius:10px;
+  background:var(--control);
+  color:var(--ink);
+}
+#newDatasetBtn,#renameDatasetBtn{
+  padding:8px 11px;
+  min-height:38px;
+  font-size:13px;
+  border-radius:10px;
+  box-shadow:none;
+}
+#datasetMeta{font-size:11px;white-space:nowrap;color:var(--muted)}
+#themeToggle{
+  justify-self:end;
+  grid-column:6;
+  grid-row:1;
+  width:40px;
+  height:38px;
+  min-height:38px;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:11px;
+  font-size:0;
+}
+#themeToggle::before{content:"☾";font-size:18px;line-height:1}
+:root[data-theme="dark"] #themeToggle::before{content:"☀"}
+@media(max-width:850px){
+  .datasetbar{
+    grid-template-columns:minmax(0,1fr) 42px;
+    gap:8px;
+    padding:0 0 11px;
+    margin:0 0 14px;
+    border-radius:0;
+  }
+  .datasetbar b{display:none}
+  .datasetbar select{
+    grid-column:1;
+    grid-row:1;
+    width:100%;
+    max-width:none;
+    min-height:40px;
+    font-size:14px;
+    padding:8px 32px 8px 11px;
+  }
+  #themeToggle{
+    grid-column:2;
+    grid-row:1;
+    justify-self:end;
+    width:40px;
+    height:40px;
+    min-height:40px;
+  }
+  #newDatasetBtn{grid-column:1;grid-row:2;justify-self:start}
+  #renameDatasetBtn{grid-column:2;grid-row:2;justify-self:end}
+  #datasetMeta{grid-column:1/-1;grid-row:3}
+}
+
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
