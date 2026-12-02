@@ -65,7 +65,16 @@ function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggl
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function dateToday(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const insuranceCalculatedFields=['个人支付','医保外（闽政通）','最终个人支付','补助比例（%）'];
-function isInsuranceDataset(){return currentTemplate?.name==='英大补充医保报销记录'}
+function isInsuranceDataset(){
+  // Prefer the dataset name, but also recognize the insurance schema so a renamed
+  // template still opens the dedicated insurance dashboard instead of generic charts.
+  if(currentTemplate?.name==='英大补充医保报销记录')return true;
+  const names=new Set((fields||[]).map(f=>String(f.name||'').trim()));
+  const core=['医院','医疗总费用','统筹基金支付','补助金额'];
+  const hasCore=core.every(n=>names.has(n));
+  const hasInsuranceResult=names.has('最终个人支付')||names.has('补助基数')||names.has('医保内（闽政通/英大）');
+  return hasCore&&hasInsuranceResult;
+}
 function round2(n){return Number.isFinite(n)?Number(n.toFixed(2)):''}
 function calculateInsurance(obj){if(!isInsuranceDataset())return obj;const num=k=>{let v=obj[k];return v===''||v==null?NaN:Number(String(v).replace(/,/g,''))};const total=num('医疗总费用'),fund=num('统筹基金支付'),inScope=num('医保内（闽政通/英大）'),subsidy=num('补助金额'),base=num('补助基数');obj['个人支付']=Number.isFinite(total)&&Number.isFinite(fund)?round2(total-fund):'';obj['医保外（闽政通）']=Number.isFinite(total)&&Number.isFinite(inScope)?round2(total-inScope):'';obj['最终个人支付']=Number.isFinite(num('个人支付'))&&Number.isFinite(subsidy)?round2(num('个人支付')-subsidy):'';obj['补助比例（%）']=Number.isFinite(subsidy)&&Number.isFinite(base)&&base!==0?round2(subsidy/base*100):'';return obj}
 function refreshInsuranceCalculations(){if(!isInsuranceDataset())return;let obj={};fields.forEach((f,i)=>{let el=document.querySelector(`[name=f${i}]`);obj[f.name]=el?el.value:''});calculateInsurance(obj);let finalIndex=fields.findIndex(f=>f.name==='最终个人支付'),finalEl=finalIndex>=0?document.querySelector(`[name=f${finalIndex}]`):null;if(finalEl)finalEl.value=obj['最终个人支付']??''}
