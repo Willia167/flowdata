@@ -191,8 +191,33 @@ $('newDatasetBtn').onclick=createDataset;$('newDatasetBtn2').onclick=createDatas
 $('renameDatasetBtn').onclick=async()=>{if(!currentTemplate)return;let name=prompt('修改数据集名称',currentTemplate.name);if(!name||!name.trim())return;let {data,error}=await client.from('record_templates').update({name:name.trim(),updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error){alert('修改失败：'+error.message);return}currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()};
 async function deleteDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;if(templates.length===1){alert('至少保留一个数据集。');return}let {count,error}=await client.from('data_records').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('template_id',id);if(error){alert('检查记录失败：'+error.message);return}if(count>0){alert(`该数据集还有 ${count} 条记录。为保护数据，目前不能删除。请先导出并清理记录。`);return}if(!confirm(`确定删除空数据集“${t.name}”吗？`))return;let {error:e}=await client.from('record_templates').delete().eq('id',id).eq('user_id',currentUser.id);if(e){alert('删除失败：'+e.message);return}templates=templates.filter(x=>x.id!==id);currentTemplate=templates[0];applyTemplate();await loadCloudData();drawDatasetControls()}
 async function saveTemplate(){let {data,error}=await client.from('record_templates').update({name:currentTemplate.name,fields,updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error)throw error;currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()}
-function renderDatasetViews(){drawHome();drawRecords();drawAnalysis();drawSettings();if(!editing)drawForm();drawDatasetControls();$('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`}
-async function loadCloudData(){if(!client||!currentUser||!currentTemplate)return;let requestedTemplateId=currentTemplate.id;let {data,error}=await client.from('data_records').select('*').eq('user_id',currentUser.id).eq('template_id',requestedTemplateId).order('record_date',{ascending:false}).order('created_at',{ascending:false});if(error)throw error;if(currentTemplate?.id!==requestedTemplateId)return;records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));renderDatasetViews()}
+function renderDatasetViews(){
+ const tasks=[['总览',drawHome],['数据记录',drawRecords],['分析',drawAnalysis],['字段设置',drawSettings],['数据录入',()=>{if(!editing)drawForm()}]];
+ const errors=[];
+ tasks.forEach(([name,fn])=>{try{fn()}catch(err){console.error('FlowData 页面刷新失败：'+name,err);errors.push(name+'：'+(err?.message||err))}});
+ try{drawDatasetControls()}catch(err){console.error('FlowData 数据集控件刷新失败',err);errors.push('数据集控件：'+(err?.message||err))}
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`;
+ if(errors.length)throw new Error('以下页面刷新失败：'+errors.join('；'));
+}
+let datasetLoadVersion=0;
+async function loadCloudData(){
+ if(!client||!currentUser||!currentTemplate)return false;
+ const requestedTemplateId=currentTemplate.id;
+ const requestVersion=++datasetLoadVersion;
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;
+ const {data,error}=await client.from('data_records').select('*').eq('user_id',currentUser.id).eq('template_id',requestedTemplateId).order('record_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error)throw error;
+ // Ignore an older response if the user switched datasets again while it was loading.
+ if(requestVersion!==datasetLoadVersion||currentTemplate?.id!==requestedTemplateId)return false;
+ records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));
+ renderDatasetViews();
+ // Explicitly refresh the visible page after data and template state are both settled.
+ const activeView=document.querySelector('.view.active')?.id;
+ if(activeView==='analysis')drawAnalysis();
+ else if(activeView==='records')drawRecords();
+ else if(activeView==='home')drawHome();
+ return true;
+}
 function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='analysis')drawAnalysis();if(v==='records')drawRecords();if(v==='settings')drawSettings();if(v==='entry')drawForm();if(v==='datasets')drawDatasetControls();drawHome()}
 const mobileMoreBtn=$('mobileMoreBtn'),mobileMoreMenu=$('mobileMoreMenu');
 function closeMobileMore(){mobileMoreMenu?.classList.add('hidden')}
