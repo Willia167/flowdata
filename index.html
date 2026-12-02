@@ -423,13 +423,14 @@ function compareImportRecords(incoming,existing){
  const dateA=importDate(incoming),dateB=String(existing.date||existing.record_date||'').slice(0,10);
  if(!dateA||dateA!==dateB)return null;
  let same=0,diff=0,differences=[];
+ const dateField=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');
  fields.forEach(f=>{
   const a=importValue(incoming[f.name]),b=importValue(existing[f.name]);
   if(!a&&!b)return;
-  if(a===b){if(a)same++}
+  if(a===b){if(a&&f.name!==dateField?.name)same++}
   else {diff++;differences.push({name:f.name,old:existing[f.name]??'',next:incoming[f.name]??''})}
  });
- // Same date plus at least two matching non-empty values is a review candidate.
+ // Same date plus at least two other matching non-empty fields is a review candidate.
  return diff>0&&same>=2?{same,diff,differences}:null;
 }
 function renderImportPreview(){
