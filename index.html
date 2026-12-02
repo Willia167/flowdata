@@ -185,7 +185,43 @@ function applyTemplate(){fields=Array.isArray(currentTemplate?.fields)?currentTe
 function drawDatasetControls(){let defaultId=getDefaultDatasetId();$('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');$('datasetSelect').value=currentTemplate?.id||'';$('datasetMeta').textContent=`${templates.length} 个数据集`;$('datasetList').innerHTML=templates.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><div><b>${esc(t.name)}</b>${t.id===defaultId?' <span class="pill">默认</span>':''}<div class="small">${(t.fields||[]).length} 个字段</div></div><div><button class="secondary" onclick="switchDataset('${t.id}')">打开</button> <button class="secondary" onclick="setDefaultDataset('${t.id}')">设为默认</button> <button class="danger" onclick="deleteDataset('${t.id}')">删除</button></div></div>`).join('')}
 async function setDefaultDataset(id){let t=templates.find(x=>x.id===id);if(!t)return;let {data,error}=await client.auth.updateUser({data:{flowdata_default_template_id:id}});if(error){alert('设置默认数据集失败：'+error.message);return}currentUser=data.user;drawDatasetControls();alert(`已将“${t.name}”设为默认数据集。以后在手机和电脑登录时都会优先打开它。`)}
 $('datasetSelect').onchange=()=>switchDataset($('datasetSelect').value);
-async function switchDataset(id){if(id===currentTemplate?.id)return;let t=templates.find(x=>x.id===id);if(!t)return;currentTemplate=t;applyTemplate();editing=null;records=[];drawDatasetControls();renderDatasetViews();$('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;$('syncStatus').textContent='正在切换数据集…';$('syncStatus').className='status';try{await loadCloudData();$('syncStatus').textContent='云端已连接';$('syncStatus').className='status ok'}catch(e){$('syncStatus').textContent='同步失败';$('syncStatus').className='status err';alert('切换数据集失败：'+e.message)}}
+async function switchDataset(id){
+ const target=templates.find(x=>x.id===id);
+ if(!target)return;
+ // Every selection is treated as a fresh load, even if the in-memory template
+ // already matches the select value. This avoids a stale early-return state.
+ const requestVersion=++datasetLoadVersion;
+ currentTemplate=target;
+ applyTemplate();
+ editing=null;
+ records=[];
+ drawDatasetControls();
+ $('datasetMeta').textContent=`${templates.length} 个数据集 · 正在加载记录…`;
+ $('syncStatus').textContent='正在切换数据集…';
+ $('syncStatus').className='status';
+ try{
+  const {data,error}=await client.from('data_records').select('*')
+   .eq('user_id',currentUser.id).eq('template_id',target.id)
+   .order('record_date',{ascending:false}).order('created_at',{ascending:false});
+  if(error)throw error;
+  if(requestVersion!==datasetLoadVersion||currentTemplate?.id!==target.id)return;
+  records=(data||[]).map(row=>({id:row.id,created:row.created_at,date:row.record_date,...(row.data||{}),notes:row.notes||''}));
+  // Render only after the selected template, its fields, and its records are in sync.
+  applyTemplate();
+  renderDatasetViews();
+  const activeView=document.querySelector('.view.active')?.id;
+  if(activeView==='analysis')drawAnalysis();
+  else if(activeView==='records')drawRecords();
+  else if(activeView==='home')drawHome();
+  $('datasetMeta').textContent=`${templates.length} 个数据集 · ${records.length} 条记录`;
+  $('syncStatus').textContent=`已加载 ${records.length} 条记录`;
+  $('syncStatus').className='status ok';
+ }catch(e){
+  $('syncStatus').textContent='同步失败';
+  $('syncStatus').className='status err';
+  alert('切换数据集失败：'+(e?.message||e));
+ }
+}
 async function createDataset(){let name=prompt('请输入新数据集名称，例如：人体成分分析');if(!name||!name.trim())return;name=name.trim();if(templates.some(t=>t.name===name)){alert('已有同名数据集，请换一个名称');return}let raw=prompt('请输入字段名称，使用英文逗号或中文逗号分隔。也可以留空后在字段设置中添加。','日期,体重,备注');let names=(raw||'').split(/[,，]/).map(x=>x.trim()).filter(Boolean);let fs=names.map(n=>({name:n,type:/时间|时刻/.test(n)?'datetime':/日期/.test(n)?'date':/(体重|BMI|费用|支付|基金|医保内|医保外（英大）|医保外（闽政通）|金额|补助|基数|比例|率|量|时长|次数|面积|年龄|得分|代谢|体脂|水分|肌肉|骨量|内脏|蛋白质|控制体重|去脂体重|肥胖度)/i.test(n)?'number':'text'}));let {data,error}=await client.from('record_templates').insert({user_id:currentUser.id,name,description:'自定义数据集',fields:fs}).select().single();if(error){alert('创建失败：'+error.message);return}templates.push(data);currentTemplate=data;applyTemplate();await loadCloudData();drawDatasetControls();show('settings')}
 $('newDatasetBtn').onclick=createDataset;$('newDatasetBtn2').onclick=createDataset;
 $('renameDatasetBtn').onclick=async()=>{if(!currentTemplate)return;let name=prompt('修改数据集名称',currentTemplate.name);if(!name||!name.trim())return;let {data,error}=await client.from('record_templates').update({name:name.trim(),updated_at:new Date().toISOString()}).eq('id',currentTemplate.id).eq('user_id',currentUser.id).select().single();if(error){alert('修改失败：'+error.message);return}currentTemplate=data;templates=templates.map(t=>t.id===data.id?data:t);drawDatasetControls()};
