@@ -329,6 +329,44 @@ tbody tr:hover{background:color-mix(in srgb,var(--soft) 48%,transparent)}
  .tablewrap{margin-inline:-3px}
 }
 
+
+/* Field settings row alignment and compact controls */
+#settings .fieldrow{
+ display:grid;
+ grid-template-columns:minmax(140px,180px) minmax(110px,130px) minmax(180px,1fr) 68px 68px;
+ gap:10px;
+ align-items:center;
+}
+#settings .fieldrow input,
+#settings .fieldrow select{
+ width:100%;
+ min-width:0;
+ height:40px;
+ padding:8px 10px;
+}
+#settings .fieldrow button{
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ padding:8px 9px;
+ white-space:nowrap;
+}
+#settings .fieldrow .opts{grid-column:auto}
+@media(max-width:850px){
+ #settings .fieldrow{
+  grid-template-columns:minmax(0,1fr) minmax(110px,.7fr);
+  gap:9px;
+ }
+ #settings .fieldrow .opts{grid-column:1/-1}
+ #settings .fieldrow button{width:100%}
+}
+@media(min-width:851px) and (max-width:1100px){
+ #settings .fieldrow{
+  grid-template-columns:minmax(125px,160px) minmax(105px,120px) minmax(130px,1fr) 62px 62px;
+  gap:8px;
+ }
+}
+
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
