@@ -188,7 +188,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
  .dataset-menu summary{width:36px;height:36px}
 }
 
-.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--card);color:var(--text)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}</style></head><body>
+.import-conflict-list{display:grid;gap:14px;margin-top:14px}.import-conflict{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}.import-conflict-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.import-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.import-compare>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.import-side-title{font-weight:650;font-size:13px;margin-bottom:8px}.import-value{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:12px}.import-value span{color:var(--muted);flex:0 0 38%}.import-value b{text-align:right;overflow-wrap:anywhere;font-weight:550}.import-value.is-different{background:color-mix(in srgb,var(--accent) 9%,transparent)}.import-diff-note{font-size:12px;color:var(--muted);margin:10px 0}.import-decision-label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px}.import-decision{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:8px;background:var(--panel);color:var(--ink)}@media(max-width:600px){.import-conflict{padding:10px}.import-compare{gap:6px}.import-compare>div{padding:7px}.import-value{display:block}.import-value span,.import-value b{display:block;text-align:left}.import-value span{margin-bottom:2px}.import-conflict-title{align-items:flex-start;flex-direction:column}}</style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
 <div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
@@ -415,7 +415,7 @@ function drawAnalysis(){let insurance=isInsuranceDataset(),body=!insurance&&isBo
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 function exportCSV(){let csv=[fields.map(f=>csvCell(f.name)).join(','),...records.map(r=>fields.map(f=>csvCell(r[f.name])).join(','))].join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentTemplate?.name||'FlowData')+'.csv';a.click();URL.revokeObjectURL(a.href)}
 // Excel / CSV import with duplicate detection and per-conflict decisions.
-let importConflicts=[], importExactSkipped=0, importUniqueIndexes=[];
+let importConflicts=[], importExactSkipped=0, importUniqueIndexes=[], importMatchedSummary='';
 function importValue(v){return String(v??'').trim().replace(/\\s+/g,' ').toLowerCase()}
 function importDate(obj){const df=fields.find(f=>f.name==='日期')||fields.find(f=>f.type==='date'||f.type==='datetime');if(!df||!String(obj[df.name]??'').trim())return '';return normalizeDate(obj[df.name])}
 function importSignature(obj){return fields.map(f=>importValue(obj[f.name])).join('\\u001f')}
@@ -444,7 +444,7 @@ function renderImportPreview(){
   });
   html+='</div>';
  }
- $('importPreview').innerHTML=(window.importMatchedSummary||'')+html;
+ $('importPreview').innerHTML=importMatchedSummary+html;
  $('doImportBtn').disabled=!(unique||conflicts);
  $('doImportBtn').textContent=conflicts?'确认处理并导入':'确认导入';
 }
@@ -455,7 +455,7 @@ $('importPreview').onchange=e=>{
  if(importConflicts[i])importConflicts[i].decision=el.value;
 };
 $('importFile').onchange=async e=>{
- const file=e.target.files[0];pendingImport=[];importConflicts=[];importExactSkipped=0;importUniqueIndexes=[];
+ const file=e.target.files[0];pendingImport=[];importConflicts=[];importExactSkipped=0;importUniqueIndexes=[];importMatchedSummary='';
  $('doImportBtn').disabled=true;$('importPreview').innerHTML='';$('doImportBtn').textContent='确认导入';
  if(!file)return;
  if(!window.XLSX){alert('Excel 解析组件加载失败，请刷新页面后重试。');return}
@@ -481,7 +481,7 @@ $('importFile').onchange=async e=>{
    if(candidates.length){const best=candidates[0];importConflicts.push({index,item,existing:best.record,differences:best.comparison.differences,decision:'keep'});}
    else importUniqueIndexes.push(index);
   });
-  window.importMatchedSummary=`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`;
+  importMatchedSummary=`<div class="small" style="margin-bottom:10px">识别到 ${rows.length} 行数据；匹配 ${matched.length} 个字段：${matched.map(esc).join('、')}。</div>`;
   renderImportPreview();
  }catch(err){$('importPreview').textContent='读取文件失败：'+err.message}
 };
