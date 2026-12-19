@@ -367,12 +367,146 @@ tbody tr:hover{background:color-mix(in srgb,var(--soft) 48%,transparent)}
  }
 }
 
+html:root:not([data-theme=dark]){
+ --bg:#faf9fa;--panel:white;--ink:#232938;--muted:#707587;--accent:#7056cf;--line:#edecef;--soft:#f2efff;--control:#fff;--peach:#fff4ec;--pick:#aa4c1b;--shadow:0 4px 12px #382a4d09,0 1px 3px #382a4d06
+}
+html:root[data-theme=dark]{--accent:#a89aff;--soft:#302945;--peach:#402e26;--pick:#ffba88}
+body,#app,.shell{background:var(--bg);color:var(--ink)}
+body{font-family:Inter,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+#app main{min-width:0;max-width:1600px;margin:0 auto}
+#app :is(.panel,.card,.body-metric,.ins-metric,.dataset-item,.dashbox){border:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--panel);border-radius:15px;box-shadow:var(--shadow)}
+#app button,#app input,#app select,#app textarea{border-radius:10px}
+#app :is(input,select,textarea):focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app .top h1{font-size:clamp(23px,2.1vw,32px);font-weight:600}
+#app .nav button,#app .mobilebar button{color:var(--muted);font-weight:500}
+#app .nav button:is(.active,:hover),#app .mobilebar button.active{background:var(--peach);color:var(--pick);box-shadow:none}
+#app .nav button.active svg{color:#ffa86c}
+#app .logo{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-1px;color:var(--ink);padding:0;margin:0 0 48px 12px}
+.mark{display:flex;gap:4px;align-items:end;height:36px}
+.mark i{background:#ffb580;width:8px;height:15px;border-radius:3px}
+.mark i+i{height:25px;background:#dadbe0}.mark i:last-child{height:35px;background:#ffcca7}
+@media(min-width:851px){
+ #app .shell{display:grid;grid-template-columns:clamp(190px,14.5vw,236px) minmax(0,1fr)}
+ #app .side{background:var(--bg);padding:38px 12px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;box-shadow:none;overflow:auto}
+ #app .nav{display:grid;gap:12px}
+ #app .nav button{display:flex;align-items:center;gap:18px;font-size:16px;padding:16px;background:none}
+ #app .userline{margin-top:auto;overflow-wrap:anywhere}
+ #app main{padding:36px clamp(20px,2.5vw,46px)}
+}
+#app .datasetbar{background:transparent;box-shadow:none;border:none;padding:0;gap:10px}
+#app main:has(#home.active){display:flex;flex-direction:column}
+main:has(#home.active) .datasetbar{order:2;margin-top:20px}
+#app .dashhead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 32px}
+.dashhead h1{margin:0 0 5px;font-size:30px;font-weight:600}
+.dashhead p{margin:0;color:var(--muted)}
+.dashhead img{width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow)}
+.dashopts,.period{display:flex;align-items:center;gap:14px}
+.period,#app .dashopts button,#app .dashbox select{box-shadow:var(--shadow);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px}
+#app .period select{width:auto;border:0;padding:0;background:transparent;color:inherit;font-size:inherit}
+#app .dashopts button{display:grid;place-items:center}
+#dashgrid,.kpis,.dashrow,.dashbottom{display:grid;gap:clamp(14px,1.4vw,24px);min-width:0}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.dashbottom{grid-template-columns:minmax(0,.9fr) minmax(0,1.18fr) minmax(0,1fr)}
+.dashbox{padding:clamp(17px,1.55vw,28px);min-width:0;position:relative}
+#app .dashbox h2{font-size:18px;font-weight:600;margin:0 0 22px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#app .dashbox select{width:auto;padding:6px 10px}
+.kpititle,.kpinum,.key,.legend{display:flex;align-items:center;gap:12px}
+.kpititle{font-size:16px;font-weight:500}
+.kpititle span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--h);background:color-mix(in srgb,var(--h) 16%,transparent)}
+.kpinum{font-size:clamp(26px,2.45vw,42px);letter-spacing:-.8px;font-weight:500;justify-content:space-between;margin:16px 0 8px;white-space:nowrap}
+.kpinum small{font-size:.65em}
+.kpinum svg{width:40%;min-width:0}
+.delta{color:var(--muted);font-size:13px}.delta b{font-weight:500;color:#099980;margin-right:10px}
+.legend{justify-content:center;flex-wrap:wrap;gap:22px;font-size:14px;color:var(--muted)}
+.key:before,.legend i{content:"";background:var(--h);display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.legend i{width:24px;height:5px;vertical-align:middle;margin-right:8px;border-radius:6px}
+.plot{position:relative;margin:24px 12px 28px 44px;height:clamp(185px,14vw,270px)}
+.plot svg{width:100%;height:100%;overflow:visible}
+.plot .y{position:absolute;left:-44px;width:calc(100% + 44px);display:flex;align-items:center;gap:6px;transform:translateY(50%);font-size:12px;color:var(--muted)}
+.y:after{content:"";flex:1;border-top:1px solid var(--line)}
+.plot .x{position:absolute;top:105%;font-size:12px;transform:translateX(-50%);color:var(--muted)}
+.cursor{position:absolute;height:100%;top:0;border-left:1px dashed #a8acba;pointer-events:none}
+.cursor i{position:absolute;transform:translate(-55%,-50%);width:12px;height:12px;border:2px solid var(--panel);border-radius:50%}
+.tip{position:absolute;top:0;left:12px;min-width:160px;padding:14px;background:var(--panel);border-radius:12px;box-shadow:0 5px 24px #15112720;font-size:13px}
+.tip .key{margin-top:9px}
+.key{font-size:14px;gap:8px}.key b{margin-left:auto;font-weight:500;white-space:nowrap}
+.ringbox{display:flex;align-items:center;gap:6%;min-height:calc(100% - 62px);flex-wrap:wrap;justify-content:center;row-gap:15px}
+.ring{width:49%;max-width:235px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.ring strong{width:64%;height:64%;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:600;font-size:clamp(12px,1.2vw,20px);overflow-wrap:anywhere;text-align:center}
+.ringbox>div+div{flex:1;display:grid;gap:18px;min-width:120px}
+.rank{display:grid;align-items:center;grid-template-columns:1fr 1fr auto;gap:10px;margin:18px 0;font-size:14px}
+.rank i{height:8px;background:#ab95fa;border-radius:6px}
+#app .dashbox table{min-width:0;width:100%;font-size:14px}
+#app .dashbox :is(td,th){padding:12px 4px;text-align:right;font-weight:400;background:none;border-bottom:1px solid var(--line)}
+#app .dashbox :is(td,th):first-child{text-align:left}
+#app .dashbox th{color:var(--muted)}
+#legacy{margin-top:28px}
+#legacy summary{cursor:pointer;color:var(--muted);margin-bottom:14px}
+#dashgrid:empty{display:none}
+@media(max-width:1200px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashrow,.dashbottom{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashrow>div:first-child,.dashbottom>div:nth-child(2){grid-column:1/-1;grid-row:1}
+}
+@media(max-width:720px){
+ .dashrow,.dashbottom{grid-template-columns:minmax(0,1fr)}
+ #app .dashhead{margin:4px 0 16px;gap:12px}
+ .dashhead h1{font-size:25px}.dashhead p{font-size:13px}
+ .dashopts{width:100%;gap:8px}.dashopts img{margin-left:auto;width:40px;height:40px}
+ .period{font-size:12px;gap:6px}
+ #dashgrid,.kpis,.dashrow,.dashbottom{gap:12px}
+ .dashbox{padding:15px}.kpis .dashbox{padding:12px}
+ .kpititle{gap:8px;font-size:14px}.kpititle span{width:30px;height:30px}
+ .kpinum{font-size:23px;gap:6px;margin:10px 0 4px}.delta{font-size:11px}
+ .legend{gap:12px;font-size:12px}.legend i{width:14px}
+ .plot{margin-left:32px}.plot .y{left:-31px;width:calc(100% + 31px)}
+ .plot .x{font-size:10px}.tip{min-width:132px;font-size:11px;padding:8px}
+ .tip .key{font-size:11px}
+ #app .dashbox table{font-size:12px}
+ .ring strong{font-size:15px}
+}
+@media(max-width:365px){.kpinum svg{display:none}.period{max-width:200px}.period select{max-width:165px}}
+
+#app .logo{font-weight:600}
+#app .dashbox .y{padding-right:0;display:grid;grid-template-columns:38px 1fr}
+#app .dashbox .y:after{display:block}
+#app .dashhead h1{display:flex;align-items:center;gap:12px}
+#app #quickSet{font-size:14px;background:var(--panel);border:1px solid var(--line);padding:6px 8px;max-width:180px;color:var(--muted);width:auto;font-weight:400}
+#app main:has(#home.active) .datasetbar{display:none}
+#app .dashhead p{color:var(--muted)}
+#app .dashhead .status{font-size:12px}
+#app #dashSub:empty{display:none}
+#app .dashbox .key,.rank span{overflow-wrap:anywhere}
+#app .dashbox .kpinum{line-height:1.3}
+#app .dashbox .plot svg{display:block}
+#app .dashbox .plot .y{line-height:16px}
+#app .dashbox .tip{z-index:1}
+#app .dashbox table th{white-space:normal}
+#app .dashbox .rank{overflow-wrap:anywhere}
+#app .dashbox .rank span{min-width:0}
+#app .dashbox .kpinum div{min-width:0}
+#app .dashbox .kpinum svg{flex-shrink:1}
+#app .dashbox .kpinum div{flex-shrink:0}
+#app .dashbox .kpinum{gap:5px}
+#app .dashbox .delta{font-size:14px}
+#app .dashbox .ringbox strong{font-weight:600}
+#app .dashbox .ringbox{align-content:center}
+@media(max-width:720px){
+ #app .dashbox .y{grid-template-columns:25px 1fr}
+ #app .dashbox .delta{font-size:11px}
+ #app #quickSet{max-width:145px}
+ #app .dashhead h1{justify-content:space-between}
+ #app .dashhead>div:first-child{width:100%}
+}
+.period[hidden]{display:none}
+.plot .y{transform:translateY(50%)}
 </style></head><body>
 <div id="configScreen" class="config panel"><h1>连接 FlowData</h1><div class="sub">输入 Supabase 项目的公开连接信息。只使用 Project URL 和 Publishable Key。</div><div class="field"><label>Project URL</label><input id="projectUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Publishable Key</label><input id="publishableKey" placeholder="sb_publishable_..."></div><div class="hint">不要填写 Secret Key、service_role key 或数据库密码。连接信息保存在当前浏览器。</div><div class="actions"><button id="connectBtn">连接项目</button></div><div id="configMsg" class="small"></div></div>
 <div id="loginScreen" class="config panel hidden"><h1>登录 FlowData</h1><div class="sub">使用你在 Supabase Authentication 中创建的账号。</div><form id="loginForm"><div class="field"><label>邮箱</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>密码</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button type="submit">登录</button><button type="button" class="secondary" id="changeConfig">修改连接配置</button></div></form><div id="loginMsg" class="small"></div></div>
-<div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo">Flow<span>Data</span></div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
+<div id="app" class="hidden"><div class="shell"><aside class="side"><div class="logo"><span class="mark"><i></i><i></i><i></i></span>FlowData</div><div class="nav"><button class="active" data-view="home">⌂　总览</button><button data-view="entry">＋　录入数据</button><button data-view="analysis">▥　分析</button><button data-view="records">▤　数据记录</button><button data-view="settings">⚙　字段设置</button><button data-view="datasets">▦　数据集管理</button></div><div class="userline" id="userEmail"></div><button class="secondary" id="logoutBtn" style="margin:8px 12px">退出登录</button></aside><main>
 <div class="datasetbar"><b>当前数据集</b><select id="datasetSelect" aria-label="切换当前数据集"></select><span class="small" id="datasetMeta"></span><button type="button" id="themeToggle" class="secondary" aria-label="切换外观">☾ 深色</button></div>
-<section class="view active" id="home"><div class="top"><div><h1 id="homeTitle">个人数据工作台</h1><div class="sub">独立管理不同主题的数据，跨设备云端同步。</div></div><div><span class="status ok" id="syncStatus">云端已连接</span></div></div><div class="cards"><div class="card"><div class="label">当前数据集记录</div><div class="metric" id="total">0</div></div><div class="card"><div class="label">最近 7 天</div><div class="metric" id="week">0</div></div><div class="card"><div class="label">字段数量</div><div class="metric" id="fieldsCount">0</div></div></div><div class="layout"><div class="panel"><h2>最近记录趋势</h2><div class="bars" id="homeBars"></div><div class="small">按记录频次展示最近 14 天</div></div><div class="panel"><h2>最近记录</h2><div id="recent"></div></div></div></section>
+<section class="view active" id="home"><header class="dashhead"><div><h1>个人总览<select id="quickSet" aria-label="切换数据集"></select></h1><p id="dashSub"></p></div><div class="dashopts"><div id="period" class="period"><select id="dashMonth" aria-label="总览月份"></select></div><button id="dashTheme" aria-label="切换深浅外观"></button><img alt="个人头像" src="data:image/jpeg;base64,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"></div></header><div id="dashgrid"></div><details id="legacy" open><summary>当前数据集 · 记录概况</summary><div class="top"><div><h1 id="homeTitle">个人数据工作台</h1><div class="sub">独立管理不同主题的数据，跨设备云端同步。</div></div><div><span class="status ok" id="syncStatus">云端已连接</span></div></div><div class="cards"><div class="card"><div class="label">当前数据集记录</div><div class="metric" id="total">0</div></div><div class="card"><div class="label">最近 7 天</div><div class="metric" id="week">0</div></div><div class="card"><div class="label">字段数量</div><div class="metric" id="fieldsCount">0</div></div></div><div class="layout"><div class="panel"><h2>最近记录趋势</h2><div class="bars" id="homeBars"></div><div class="small">按记录频次展示最近 14 天</div></div><div class="panel"><h2>最近记录</h2><div id="recent"></div></div></div></details></section>
 <section class="view" id="entry"><div class="top"><div><h1 id="entryTitle">新建记录</h1><div class="sub">记录只会保存到当前选中的数据集。</div></div><button type="button" id="newDatasetFromEntry">＋ 新建数据集</button></div><div class="panel"><form id="recordForm"><div class="formgrid" id="formFields"></div><div class="actions"><button type="submit" id="saveBtn">保存记录</button><button type="reset" class="secondary">清空</button><button type="button" class="secondary" onclick="editing=null;show('records')">取消</button></div></form></div></section>
 <section class="view" id="analysis"><div class="top"><div><h1 id="analysisTitle">数据分析</h1><div class="sub" id="analysisSubtitle">分析当前数据集中的数据变化。</div></div></div><div id="insuranceAnalysis" class="hidden"><div class="panel"><div class="ins-filter"><b>统计周期</b><select id="insuranceYear"></select><select id="insuranceMonth"><option value="all">全部月份</option><option value="01">1月</option><option value="02">2月</option><option value="03">3月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><span class="small" id="insuranceCount"></span></div></div><div class="ins-metrics"><div class="ins-metric"><div class="label">医疗总费用</div><div class="v" id="insTotal">¥0.00</div></div><div class="ins-metric"><div class="label">统筹基金支付</div><div class="v" id="insFund">¥0.00</div></div><div class="ins-metric"><div class="label">英大补助金额</div><div class="v" id="insSubsidy">¥0.00</div></div><div class="ins-metric"><div class="label">最终个人支付</div><div class="v" id="insSelf">¥0.00</div></div></div><div class="ins-grid"><div class="panel"><h2>月度费用趋势</h2><div id="insuranceMonthly"></div><div class="ins-legend"><span><i style="background:#315ee8"></i>统筹基金</span><span><i style="background:#20a36b"></i>英大补助</span><span><i style="background:#f0a43a"></i>最终个人支付</span></div></div><div class="panel"><h2>费用承担结构</h2><div id="insuranceStructure"></div><div class="small" id="insuranceRates" style="margin-top:12px"></div></div></div><div class="ins-grid"><div class="panel"><h2>医院费用排行</h2><div class="tablewrap"><table class="ins-table"><thead><tr><th>医院</th><th>就诊次数</th><th>医疗总费用</th><th>最终自付</th></tr></thead><tbody id="insuranceHospitals"></tbody></table></div></div><div class="panel"><h2>医保外费用分析</h2><div id="insuranceOutside"></div></div></div></div><div id="bodyAnalysis" class="hidden">
 <div class="body-filter panel"><div><b>身体数据概览</b><div class="small">按记录时间追踪身体成分变化</div></div><div class="body-controls"><div class="body-date-filter"><span class="small">自定义日期</span><label>开始 <input id="bodyStartDate" type="date" aria-label="开始日期"></label><label>结束 <input id="bodyEndDate" type="date" aria-label="结束日期"></label></div><div class="toolbar"><select id="bodyRange" aria-label="快捷记录筛选"><option value="all">全部记录</option><option value="30">近 30 条</option><option value="10">近 10 条</option></select><select id="bodyMetric" aria-label="查看指标"><option value="体重(KG)">体重</option><option value="体脂(%)">体脂率</option><option value="肌肉(KG)">肌肉量</option><option value="BMI">BMI</option><option value="内脏脂肪">内脏脂肪</option><option value="皮下脂肪(%)">皮下脂肪</option></select></div></div></div>
@@ -398,7 +532,7 @@ function initClient(){let c=config();if(!c.url||!c.key)return false;if(!window.s
 $('connectBtn').onclick=connect;$('changeConfig').onclick=()=>{let c=config();$('projectUrl').value=c.url;$('publishableKey').value=c.key;setScreen('configScreen')};
 async function boot(){let c=config();if(!c.url||!c.key){setScreen('configScreen');return}if(!initClient()){setScreen('configScreen');return}let {data:{session},error}=await client.auth.getSession();if(error){$('loginMsg').textContent=error.message;setScreen('loginScreen');return}if(session){currentUser=session.user;await enterApp()}else setScreen('loginScreen')}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='正在登录…';let {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('loginMsg').textContent='登录失败：'+error.message;return}currentUser=data.user;await enterApp()};
-$('logoutBtn').onclick=async()=>{await client.auth.signOut();currentUser=null;records=[];setScreen('loginScreen')};
+$('logoutBtn').onclick=async()=>{await client.auth.signOut();clearDashboard();currentUser=null;records=[];setScreen('loginScreen')};
 async function enterApp(){setScreen('app');$('userEmail').textContent=currentUser.email||'已登录';$('syncStatus').textContent='正在同步…';try{await loadTemplates();await loadCloudData();$('syncStatus').textContent='云端已连接';$('syncStatus').className='status ok'}catch(e){$('syncStatus').textContent='同步失败';$('syncStatus').className='status err';alert('云端初始化失败：'+e.message)}}
 function getDefaultDatasetId(){return currentUser?.user_metadata?.flowdata_default_template_id||templates.find(t=>t.name==='人体成分分析')?.id||templates[0]?.id||''}
 async function loadTemplates(){let {data,error}=await client.from('record_templates').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:true});if(error)throw error;templates=data||[];if(!templates.length){let {data:d,error:e}=await client.from('record_templates').insert({user_id:currentUser.id,name:'默认记录模板',description:'FlowData 默认模板',fields:defaults}).select().single();if(e)throw e;templates=[d]}let preferred=getDefaultDatasetId();currentTemplate=templates.find(t=>t.id===preferred)||templates.find(t=>t.id===currentTemplate?.id)||templates[0];applyTemplate();drawDatasetControls()}
@@ -406,7 +540,7 @@ function applyTemplate(){fields=Array.isArray(currentTemplate?.fields)?currentTe
 function drawDatasetControls(){
  let defaultId=getDefaultDatasetId();
  $('datasetSelect').innerHTML=templates.map(t=>`<option value="${t.id}">${esc(t.name)}${t.id===defaultId?'（默认）':''}</option>`).join('');
- $('datasetSelect').value=currentTemplate?.id||'';
+ $('datasetSelect').value=currentTemplate?.id||''; $('quickSet').innerHTML=$('datasetSelect').innerHTML; $('quickSet').value=$('datasetSelect').value; $('quickSet').onchange=()=>switchDataset($('quickSet').value);
  $('datasetMeta').textContent=`${templates.length} 个数据集`;
  $('datasetList').innerHTML=templates.map(t=>`<div class="dataset-item">
   <div class="dataset-item-main">
@@ -434,7 +568,7 @@ async function switchDataset(id){
  // Every selection is treated as a fresh load, even if the in-memory template
  // already matches the select value. This avoids a stale early-return state.
  const requestVersion=++datasetLoadVersion;
- currentTemplate=target;
+ clearDashboard();currentTemplate=target;
  applyTemplate();
  editing=null;
  records=[];
@@ -558,7 +692,7 @@ async function addField(){let name=$('newName').value.trim(),type=$('newType').v
 async function removeField(i){if(!confirm('移除此字段？历史记录中的原始数据仍保留，但该字段不再显示。'))return;let old=fields;fields=fields.filter((_,j)=>j!==i);try{await saveTemplate();drawSettings();drawRecords();drawForm();drawHome()}catch(e){fields=old;alert('更新字段失败：'+e.message)}}
 async function restoreFields(){if(!confirm('恢复基础字段？现有字段配置将被替换，历史数据不会删除。'))return;let old=fields;fields=defaults.map(x=>({...x}));try{await saveTemplate();drawSettings();drawForm();drawHome()}catch(e){fields=old;alert('保存失败：'+e.message)}}
 function dateOf(r){let s=r.date||r.created;return new Date(s)}
-function drawHome(){$('homeTitle').textContent=currentTemplate?.name||'个人数据工作台';$('total').textContent=records.length;let cutoff=Date.now()-7*86400000;$('week').textContent=records.filter(r=>dateOf(r).getTime()>=cutoff).length;$('fieldsCount').textContent=fields.length;let days=[];for(let i=13;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(d)}$('homeBars').innerHTML=days.map(d=>{let count=records.filter(r=>dateOf(r).toDateString()===d.toDateString()).length;return `<div class="barcol" title="${d.toLocaleDateString()}：${count}条"><div class="bar" style="height:${Math.max(count*18,2)}px"></div><span class="barlabel">${d.getDate()}</span></div>`}).join('');$('recent').innerHTML=records.slice(0,5).map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(r[fields[0]?.name]||'记录')}</b><div class="small">${esc(r.date||'')}</div></div>`).join('')||'<div class="empty">当前数据集还没有记录。</div>'}
+function drawHome(){drawDashboard();$('homeTitle').textContent=currentTemplate?.name||'个人数据工作台';$('total').textContent=records.length;let cutoff=Date.now()-7*86400000;$('week').textContent=records.filter(r=>dateOf(r).getTime()>=cutoff).length;$('fieldsCount').textContent=fields.length;let days=[];for(let i=13;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(d)}$('homeBars').innerHTML=days.map(d=>{let count=records.filter(r=>dateOf(r).toDateString()===d.toDateString()).length;return `<div class="barcol" title="${d.toLocaleDateString()}：${count}条"><div class="bar" style="height:${Math.max(count*18,2)}px"></div><span class="barlabel">${d.getDate()}</span></div>`}).join('');$('recent').innerHTML=records.slice(0,5).map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(r[fields[0]?.name]||'记录')}</b><div class="small">${esc(r.date||'')}</div></div>`).join('')||'<div class="empty">当前数据集还没有记录。</div>'}
 function money(v){return '¥'+Number(v||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function amount(v){if(v===null||v===undefined||String(v).trim()==='')return 0;let n=Number(String(v).replace(/[,，￥¥\s]/g,''));return Number.isFinite(n)?n:0}
 function insuranceDate(r){let v=r['日期']||r.date||r.created||'';let s=String(v).trim();let m=s.match(/(\d{4})[-/]?(\d{2})[-/]?(\d{2})/);return m?`${m[1]}-${m[2]}-${m[3]}`:''}
@@ -691,5 +825,197 @@ $('doImportBtn').onclick=async()=>{
  finally{$('doImportBtn').disabled=!pendingImport.length;$('doImportBtn').textContent='确认导入'}
 };
 const importBtn=document.createElement('button');importBtn.className='secondary';importBtn.textContent='导入 Excel / CSV';importBtn.onclick=()=>show('import');document.querySelector('#records .toolbar').appendChild(importBtn);
+// Presentation layer. Dashboard queries never replace the active editor's records.
+const icons={
+ home:'M3 11L12 3 21 11V21H15V14H9V21H3Z',
+ analysis:'M2 18L9 10 14 14 22 5M16 5H22V11',
+ records:'M5 2H15L20 7V22H5ZM9 12H16M9 16H16',
+ entry:'M12 4V20M4 12H20',
+ datasets:'M3 6C3 1 21 1 21 6S3 11 3 6V18C3 23 21 23 21 18V6M3 12C3 17 21 17 21 12',
+ settings:'M4 7H20M4 17H20M8 4V10M16 14V20',
+ weight:'M3 7Q3 4 6 4H18Q21 4 21 7V18Q21 21 18 21H6Q3 21 3 18ZM8 8H16M12 8L14 11',
+ fat:'M5 20L19 4M9 7A3 3 0 1 1 3 7A3 3 0 1 1 9 7M21 17A3 3 0 1 1 15 17A3 3 0 1 1 21 17',
+ bmi:'M10 3A9 9 0 1 0 21 14H10ZM14 2V10H22A9 9 0 0 0 14 2Z',
+ muscle:'M2 12H7L10 4 14 20 17 12H22',
+ moon:'M21 14A9 9 0 0 1 10 3A9 9 0 1 0 21 14Z'
+}
+const icon=k=>'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
+const nav=document.querySelector('.side .nav')
+for(const [key,label] of Object.entries({home:'总览',analysis:'数据分析',records:'数据记录',entry:'录入数据',datasets:'数据集管理',settings:'字段设置'})){
+ const btn=nav.querySelector('[data-view="'+key+'"]')
+ btn.innerHTML=icon(key)+label
+ nav.append(btn)
+}
+$('dashTheme').innerHTML=icon('moon')
+$('dashTheme').onclick=()=>themeToggle.click()
+const colors=['#a48af7','#80b5ff','#65d9d2','#ffac72','#ffda86']
+const dims=[
+ ['体重','kg','weight',['体重(KG)','体重','体重（KG）'],0],
+ ['体脂率','%','fat',['体脂(%)','体脂率(%)','体脂率'],3],
+ ['BMI','','bmi',['BMI'],1],
+ ['肌肉量','kg','muscle',['肌肉(KG)','肌肉量(KG)','肌肉量'],2]
+]
+function datasetKind(t){
+ const names=new Set((t.fields||[]).map(f=>f.name))
+ if(t.name==='英大补充医保报销记录'||['医院','医疗总费用','统筹基金支付','补助金额'].every(k=>names.has(k))&&['最终个人支付','补助基数','医保内（闽政通/英大）'].some(k=>names.has(k)))return 'cost'
+ if(/人体成分|体测|身体成分/.test(t.name)||names.has('体重(KG)')&&names.has('体脂(%)'))return 'body'
+}
+let dashboardCache, dashboardVersion=0
+function clearDashboard(){
+ dashboardVersion++
+ dashboardCache=null
+ $('dashgrid').replaceChildren()
+ $('dashMonth').replaceChildren()
+ $('dashSub').textContent=''
+ $('legacy').open=true
+}
+async function fetchDashboardRows(user,id){
+ const result=[]
+ for(let start=0;;start+=500){
+  const {data,error}=await client.from('data_records').select('id,record_date,data,created_at')
+   .eq('user_id',user).eq('template_id',id).order('record_date',{ascending:false}).order('id',{ascending:false}).range(start,start+499)
+  if(error)throw error
+  result.push(...data.map(r=>({...r.data,date:r.record_date,created:r.created_at})))
+  if(data.length<500)return result
+ }
+}
+function drawDashboard(){
+ if(!$('home').classList.contains('active')||!currentUser||!currentTemplate)return
+ const kind=datasetKind(currentTemplate)
+ if(!kind){
+  clearDashboard()
+  $('dashSub').textContent=currentTemplate.name
+  $('period').hidden=true
+  return
+ }
+ if(dashboardCache?.records===records&&dashboardCache.owner===currentUser.id)return
+ const version=++dashboardVersion
+ const owner=currentUser.id
+ const cache=dashboardCache={records,owner}
+ const other=templates.find(t=>datasetKind(t)&&datasetKind(t)!==kind)
+ $('period').hidden=false
+ $('dashSub').textContent='正在读取数据…'
+ $('dashgrid').replaceChildren()
+ $('legacy').open=false
+ const render=(extra,failed=false)=>{
+  if(version!==dashboardVersion||owner!==currentUser?.id)return
+  cache.body=(kind==='body'?cache.records:extra).map(r=>{
+   const nums=dims.map(d=>d[3].map(k=>bodyNumber(r,k)).find(n=>n!=null)??null)
+   const fat=bodyNumber(r,'脂肪量')??bodyNumber(r,'脂肪量(KG)')??(nums[0]!=null&&nums[1]!=null?nums[0]*nums[1]/100:null)
+   return {day:bodyDateKey(r),nums,fat}
+  }).filter(r=>r.day).reverse().sort((a,b)=>a.day.localeCompare(b.day))
+  cache.cost=(kind==='cost'?cache.records:extra).map(r=>({r,day:insuranceDate(r)})).filter(r=>r.day)
+  const months=[...new Set([...cache.body,...cache.cost].map(r=>r.day.slice(0,7)))].sort().reverse()
+  $('dashSub').textContent=[currentTemplate.name,failed?'关联数据读取失败':other?.name].filter(Boolean).join(' · ')
+  const select=$('dashMonth'),prev=select.value
+  select.replaceChildren(...months.map(m=>new Option(m.replace('-','/')+'/01 – '+m.replace('-','/')+'/'+new Date(+m.slice(0,4),+m.slice(5),0).getDate(),m)),new Option('全部日期','all'))
+  if(months.includes(prev)||prev==='all')select.value=prev
+  select.onchange=paintDashboard
+  paintDashboard()
+ }
+ if(other)fetchDashboardRows(owner,other.id).then(rows=>render(rows),()=>render([],true))
+ else render([])
+}
+function linePath(vals,height=100){
+ const pts=vals.map((v,i)=>[vals.length===1?50:i*100/(vals.length-1),height-v])
+ if(pts.length===1)return 'M49 '+pts[0][1]+'h2'
+ return pts.map(([x,y],i)=>{
+  if(!i)return 'M'+x+' '+y
+  const [px,py]=pts[i-1],mid=(x+px)/2
+  return 'C'+mid+' '+py+' '+mid+' '+y+' '+x+' '+y
+ }).join(' ')
+}
+function metricCard([name,unit,k,keys,c],i,rows){
+ const vs=rows.map(r=>r.nums[i]).filter(v=>v!=null)
+ const last=vs.at(-1),delta=+(last-vs[0]).toFixed(1)
+ const min=vs.reduce((a,b)=>Math.min(a,b),Infinity),span=vs.reduce((a,b)=>Math.max(a,b),-Infinity)-min
+ const path=linePath(vs.map(v=>span?6+26*(v-min)/span:19),38)
+ return '<div class="dashbox" style="--h:'+colors[c]+'"><div class="kpititle"><span>'+icon(k)+'</span>'+name+'</div><div class="kpinum"><div>'+(last==null?'—':last.toFixed(1)+'<small> '+unit+'</small>')+'</div>'+
+ (vs.length>1?'<svg viewBox="0 0 100 40"><defs><linearGradient id="fade'+i+'" x2="0" y2="1"><stop stop-color="var(--h)" stop-opacity=".2"/><stop offset="100%" stop-color="var(--h)" stop-opacity="0"/></linearGradient></defs><path d="'+path+' L100 40H0Z" fill="url(#fade'+i+')"/><path d="'+path+'" stroke="var(--h)" stroke-width="2" fill="none"/></svg>':'')+
+ '</div><div class="delta">'+(vs.length>1?'<b>'+(delta>0?'↑ ':delta<0?'↓ ':'')+Math.abs(delta).toFixed(1)+(unit==='%'?' 个百分点':unit)+'</b> 较期初':vs.length?'仅一条记录':'暂无记录')+'</div></div>'
+}
+function breakdown(title,parts,total){
+ const sum=parts.reduce((a,p)=>a+p[1],0)
+ if(!sum||parts.some(p=>p[1]<0))return box(title,'<div class="small">暂无可展示的构成数据</div>')
+ let angle=0
+ const stops=parts.map(([k,v],i)=>colors[i%5]+' '+angle+'% '+(angle+=100*v/sum)+'%')
+ return box(title,'<div class="ringbox"><div class="ring" style="background:conic-gradient('+stops.join(',')+')"><strong>'+total+'</strong></div><div>'+parts.map(([k,v],i)=>keyLabel(k,colors[i%5],+(v*100/sum).toFixed(1)+'%')).join('')+'</div></div>')
+}
+function keyLabel(k,c,v){return '<div class="key" style="--h:'+c+'">'+esc(k)+'<b>'+v+'</b></div>'}
+function box(title,html){return '<div class="dashbox"><h2>'+title+'</h2>'+html+'</div>'}
+function grouped(rows,get,weight){
+ const map=new Map()
+ for(const r of rows){const k=String(get(r)||'未填写');map.set(k,(map.get(k)||0)+weight(r))}
+ return [...map].sort((a,b)=>b[1]-a[1])
+}
+function paintDashboard(){
+ if(!dashboardCache?.body)return
+ const period=$('dashMonth').value
+ const match=r=>period==='all'||r.day.startsWith(period)
+ const body=dashboardCache.body.filter(match),cost=dashboardCache.cost.filter(match).map(x=>x.r)
+ const sum=k=>cost.reduce((a,r)=>a+amount(r[k]),0)
+ const total=sum('医疗总费用'),parts=[['统筹基金',sum('统筹基金支付')],['英大补助',sum('补助金额')],['个人自付',sum('最终个人支付')]]
+ const diff=total-parts.reduce((a,p)=>a+p[1],0)
+ if(diff>.01)parts.push(['其他',diff])
+ const fees=diff<-.01?box('医疗费用构成','分项超过总费用，请核对明细'):breakdown('医疗费用构成',parts,'¥'+total.toLocaleString('zh-CN',{maximumFractionDigits:2}))
+ const hospitals=grouped(cost,r=>r['医院'],r=>amount(r['医疗总费用'])).slice(0,5)
+ const rank=box('医院费用排行',hospitals.map(([k,v])=>'<div class="rank"><span>'+esc(k)+'</span><i style="width:'+Math.max(0,v/(hospitals[0][1]||1)*100)+'%"></i>¥'+v.toLocaleString('zh-CN')+'</div>').join('')||'暂无费用记录')
+ const visitKey=['就诊类型','就医类型','医疗类别','就诊类别','费用类型'].find(k=>cost.some(r=>r[k]))
+ const visits=grouped(cost,r=>r[visitKey||'医院'],()=>1)
+ if(visits.length>4)visits.push(['其他',visits.splice(4).reduce((a,p)=>a+p[1],0)])
+ const types=breakdown(visitKey?'就诊类型':'就诊医院占比',visits,'')
+ const recent=box('最近体测记录','<table><thead><tr><th>日期</th><th>体重 (kg)</th><th>体脂率</th><th>肌肉量 (kg)</th></tr></thead><tbody>'+body.slice(-4).reverse().map(r=>'<tr><td>'+esc(period==='all'?r.day:r.day.slice(5).replace('-','/'))+'</td>'+[0,1,3].map(i=>'<td>'+(r.nums[i]==null?'—':r.nums[i].toFixed(1)+(i===1?'%':''))+'</td>').join('')+'</tr>').join('')+'</tbody></table>')
+ const trend=box('人体成分趋势<select id="granularity" aria-label="趋势周期"><option>按日</option><option>按月</option></select>','<div id="chartContent"></div>')
+ const grid=$('dashgrid')
+ grid.innerHTML=(body.length?'<div class="kpis">'+dims.map((d,i)=>metricCard(d,i,body)).join('')+'</div>':'')+
+ (body.length&&cost.length?'<div class="dashrow">'+trend+fees+'</div><div class="dashbottom">'+rank+recent+types+'</div>':body.length?trend+recent:cost.length?'<div class="dashbottom">'+fees+rank+types+'</div>':box('暂无数据','请选择其他日期或录入记录'))
+ if(body.length){
+  $('granularity').onchange=()=>plotTrend(body)
+  plotTrend(body)
+ }
+}
+function plotTrend(rows){
+ const monthly=$('granularity').selectedIndex===1
+ const groups=new Map()
+ for(const row of rows){
+  const k=row.day.slice(0,monthly?7:10)
+  if(!groups.has(k))groups.set(k,[[],[],[]])
+  ;[row.nums[0],row.nums[3],row.fat].forEach((v,i)=>{if(v!=null)groups.get(k)[i].push(v)})
+ }
+ const data=[...groups].map(([day,vs])=>({day,values:vs.map(a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null)}))
+ const names=['体重','肌肉量','脂肪量'],cs=[colors[0],colors[1],colors[3]]
+ if(!data.some(r=>r.values.some(v=>v!=null))){$('chartContent').textContent='暂无体重、肌肉量或脂肪量数据';return}
+ const max=data.reduce((m,r)=>Math.max(m,...r.values),1),step=Math.ceil(max/20)*5
+ const x=i=>data.length===1?50:i*100/(data.length-1)
+ const y=v=>100-v*25/step
+ let html='<div class="legend">'+names.map((n,i)=>'<span><i style="--h:'+cs[i]+'"></i>'+n+'</span>').join('')+'</div><div class="plot" tabindex="0" aria-label="体测均值，单位千克，左右键查看各期数据">'
+ for(let i=0;i<5;i++)html+='<div class="y" style="bottom:'+i*25+'%">'+i*step+'</div>'
+ const count=Math.min(data.length,innerWidth<720?4:6)
+ for(let j=0;j<count;j++){
+  const i=Math.round((data.length-1)*j/Math.max(count-1,1))
+  html+='<span class="x" style="left:'+x(i)+'%">'+esc(data[i].day.slice(monthly?2:5).replace('-','/'))+'</span>'
+ }
+ html+='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'
+ cs.forEach((c,i)=>{
+  const path=data.map((r,j)=>r.values[i]==null?'':((!j||data[j-1].values[i]==null)?'M':'L')+x(j)+' '+y(r.values[i])+'h.02').join(' ')
+  html+='<path stroke="'+c+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke" d="'+path+'"/>'
+ })
+ $('chartContent').innerHTML=html+'</svg><div class="cursor"></div></div>'
+ const plot=$('chartContent').querySelector('.plot'),cursor=plot.lastElementChild
+ let index=data.length-1
+ function focus(i){
+  index=Math.min(data.length-1,Math.max(0,i))
+  const {values,day}=data[index]
+  cursor.style.left=x(index)+'%'
+  cursor.innerHTML=values.map((v,j)=>v==null?'':'<i style="top:'+y(v)+'%;background:'+cs[j]+'"></i>').join('')+'<div class="tip" style="'+(x(index)>50?'left:auto;right:12px':'')+'">'+esc(day)+' · 均值'+values.map((v,j)=>keyLabel(names[j],cs[j],v==null?'—':v.toFixed(1)+' kg')).join('')+'</div>'
+ }
+ plot.onpointermove=plot.onpointerdown=e=>focus(Math.round((e.clientX-plot.getBoundingClientRect().left)/plot.clientWidth*(data.length-1)))
+ plot.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();focus(index+(e.key==='ArrowLeft'?-1:1))}}
+ focus(index)
+ if(innerWidth<720)cursor.style.display='none'
+ plot.addEventListener('pointerdown',()=>cursor.style.display='block')
+ plot.addEventListener('focus',()=>cursor.style.display='block')
+ plot.addEventListener('blur',()=>{if(innerWidth<720)cursor.style.display='none'})
+}
 boot();
 </script></body></html>
